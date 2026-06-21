@@ -159,7 +159,18 @@ const Profile = () => {
             return;
           }
           
-          profileImageUrlToUse = uploadResponse;
+          // uploadResponse string veya obje olabilir - her iki durumu da ele al
+          if (typeof uploadResponse === 'string') {
+            profileImageUrlToUse = uploadResponse;
+          } else if (uploadResponse?.data?.profileImageUrl) {
+            profileImageUrlToUse = uploadResponse.data.profileImageUrl;
+          } else if (typeof uploadResponse?.data === 'string') {
+            profileImageUrlToUse = uploadResponse.data;
+          } else {
+            console.error("Beklenmeyen uploadResponse formatı:", uploadResponse);
+            setFormError('Profil resmi URL\'si alınamadı.');
+            return;
+          }
           console.log("Profil resmi URL'si:", profileImageUrlToUse);
         } catch (error) {
           console.error("Profil resmi yükleme hatası:", error);
@@ -273,9 +284,9 @@ const Profile = () => {
     // Avatar gösterimi için kullanılacak içerik
     const avatarContent = user && user.username ? user.username.charAt(0).toUpperCase() : '?';
     
-    // Profil resmi yoksa sadece avatar göster
-    if (!url) {
-      console.log("Profil resmi URL'si yok, avatar gösteriliyor");
+    // Profil resmi yoksa veya backend'den varsayılan atanmışsa sadece avatar göster
+    if (!url || url === 'default-avatar.png' || url.endsWith('/default-avatar.png')) {
+      console.log("Profil resmi URL'si yok veya varsayılan, avatar gösteriliyor");
       return (
         <div className="avatar-fallback" style={{ 
           display: 'flex', 
@@ -305,9 +316,9 @@ const Profile = () => {
     
     // URL başlangıcını kontrol et - Backend URL'si
     if (url.includes('/user/images/')) {
-      // URL tam değilse ekle (https://backend-gq5v.onrender.com)
+      // URL tam değilse ekle (https://api.zekicalikoglu.info)
       if (!url.startsWith('http')) {
-        imageUrl = `https://backend-gq5v.onrender.com${url}`;
+        imageUrl = `https://api.zekicalikoglu.info${url}`;
         console.log("Backend URL düzeltildi:", imageUrl);
       }
     }

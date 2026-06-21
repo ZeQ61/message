@@ -17,18 +17,18 @@ class WebSocketService {
     this.groupMessageHandlers = {}; // Grup mesaj işleyicileri
   }
 
-  // WebSocket URL'sini düzenleyerek HTTPS desteği ekle
+  // WebSocket URL'sini düzenleyerek http desteği ekle
   getWebSocketUrl() {
     let wsUrl = `${API_BASE_URL}/ws`;
     
-    // Eğer backend render.com'da çalışıyorsa doğrudan HTTPS URL'sini kullan
+    // Eğer backend render.com'da çalışıyorsa doğrudan http URL'sini kullan
     if (window.location.hostname !== 'localhost') {
-      wsUrl = 'https://backend-gq5v.onrender.com/ws';
+      wsUrl = 'https://api.zekicalikoglu.info/ws';
     }
     
     // Tarayıcının protokolüne göre URL'yi ayarla
-    if (window.location.protocol === 'https:') {
-      wsUrl = 'https://backend-gq5v.onrender.com/ws';
+    if (window.location.protocol === 'http:') {
+      wsUrl = 'https://api.zekicalikoglu.info/ws';
     }
     
     console.log('WebSocketService - kullanılan URL:', wsUrl);
@@ -43,8 +43,8 @@ class WebSocketService {
 
     this.connectPromise = new Promise((resolve, reject) => {
       const wsUrl = this.getWebSocketUrl();
-      const socket = new SockJS(`${wsUrl}?token=${AuthService.getToken()}`);
-      this.stompClient = Stomp.over(socket);
+      // Stomp 5.x ve üzeri için factory fonksiyonu kullanılması gerekiyor
+      this.stompClient = Stomp.over(() => new SockJS(`${wsUrl}?token=${AuthService.getToken()}`));
 
       // Debug modunu kapat
       this.stompClient.debug = () => {};

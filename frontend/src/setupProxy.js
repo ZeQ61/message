@@ -4,7 +4,7 @@ module.exports = function(app) {
   app.use(
     '/user',
     createProxyMiddleware({
-      target: 'https://backend-gq5v.onrender.com',
+      target: 'https://api.zekicalikoglu.info',
       changeOrigin: true,
       secure: false,
       logLevel: 'debug',
@@ -26,7 +26,7 @@ module.exports = function(app) {
   app.use(
     '/admin',
     createProxyMiddleware({
-      target: 'https://backend-gq5v.onrender.com',
+      target: 'https://api.zekicalikoglu.info',
       changeOrigin: true,
     })
   );
@@ -34,7 +34,7 @@ module.exports = function(app) {
   app.use(
     '/ws-chat',
     createProxyMiddleware({
-      target: 'https://backend-gq5v.onrender.com',
+      target: 'https://api.zekicalikoglu.info',
       ws: true,
       changeOrigin: true,
     })

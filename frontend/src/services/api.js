@@ -2,8 +2,8 @@ import axios from 'axios';
 
 // API URL'sini ortama göre ayarla
 const API_URL = process.env.NODE_ENV === 'development'
-  ? 'http://localhost:8080'
-  : 'https://backend-gq5v.onrender.com';
+  ? 'https://api.zekicalikoglu.info'
+  : 'https://api.zekicalikoglu.info';
 
 // Normal kullanıcı API'si
 const api = axios.create({

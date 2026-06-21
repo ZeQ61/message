@@ -287,7 +287,7 @@ export const AuthProvider = ({ children }) => {
         disconnectWebSocket();
       };
     }
-  }, [loading, user]);
+  }, [loading, user?.id]); // user yerine user?.id kullanıldı ki user objesi (örn: isOnline) değiştiğinde WebSocket kopup bağlanmasın
 
   // Değişen friendsList'e bağlı olarak statusUpdateHandler'ı güncelle
   useEffect(() => {
@@ -310,7 +310,7 @@ export const AuthProvider = ({ children }) => {
       removeStatusUpdateListener(statusUpdateHandler);
       removeFriendshipUpdateListener(friendshipUpdateHandler);
     };
-  }, [friendsList, searchResults, user]);
+  }, [friendsList, searchResults, user?.id]); // user yerine user?.id kullanıldı
 
   // Sayfa yüklendiğinde yerel depolamadan token kontrolü yap
   useEffect(() => {
@@ -426,7 +426,7 @@ export const AuthProvider = ({ children }) => {
       }));
       
       console.log("Kullanıcı profil resmi başarıyla güncellendi:", response.data.profileImageUrl);
-      return response;
+      return response.data.profileImageUrl;
     } catch (err) {
       console.error("Profil resmi yükleme hatası:", err);
       setError('Profil resmi yükleme işlemi başarısız oldu: ' + err.message);

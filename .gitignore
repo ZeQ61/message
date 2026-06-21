@@ -1,0 +1,40 @@
+# === Backend ===
+backend/target/
+backend/logs/
+backend/uploads/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/*.log
+
+# === Frontend ===
+frontend/node_modules/
+frontend/build/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/npm-debug.log*
+
+# === IDE ===
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+.claude/
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Sensitive Files ===
+backend/.env
+*.env
+!*.env.example
+!*.env.production
+
+# === Old screenshots folder ===
+message-görsel/

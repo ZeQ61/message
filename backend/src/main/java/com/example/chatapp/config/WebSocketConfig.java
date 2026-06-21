@@ -42,16 +42,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(@NonNull MessageBrokerRegistry config) {
-        // Kullanıcılara mesaj göndermek için kullanılacak ön ek
         config.enableSimpleBroker("/topic", "/queue", "/user");
-        
-        // Uygulamadan gelen mesajlar için ön ek
         config.setApplicationDestinationPrefixes("/app");
-        
-        // Belirli bir kullanıcıya mesaj göndermek için
         config.setUserDestinationPrefix("/user");
-        
-        logger.info("WebSocket mesaj brokeri yapılandırıldı:");
+
+        logger.info("WebSocket mesaj brokeri yapılandırıldı");
         logger.debug("- Broker ön ekleri: /topic, /queue, /user");
         logger.debug("- Uygulama hedef ön eki: /app");
         logger.debug("- Kullanıcı hedef ön eki: /user");
@@ -60,16 +55,23 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(@NonNull StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-                .setAllowedOrigins("https://frontend-gamma-six-67.vercel.app", "http://localhost:3000")
+                // ✅ setAllowedOrigins → setAllowedOriginPatterns
+                // AbstractSockJsService kendi origin kontrolünü burada yapar
+                // setAllowedOrigins credentials ile birlikte 403 verir
+                .setAllowedOriginPatterns(
+                        "https://zekicalikoglu.info",
+                        "https://*.zekicalikoglu.info",
+                        "http://localhost:3000",
+                        "http://localhost:*"
+                )
                 .withSockJS()
                 .setWebSocketEnabled(true)
                 .setHeartbeatTime(25000)
                 .setDisconnectDelay(5000)
-                .setSessionCookieNeeded(false);  // Session cookie'yi devre dışı bırak
+                .setSessionCookieNeeded(false);
 
-        logger.info("WebSocket endpoint kaydedildi: /ws (SockJS ile) - CORS ayarları güncellendi");
+        logger.info("WebSocket endpoint kaydedildi: /ws (SockJS aktif, origin pattern ile)");
     }
-
 
     @Override
     public void configureClientInboundChannel(@NonNull ChannelRegistration registration) {
@@ -77,36 +79,33 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             @Override
             public Message<?> preSend(@NonNull Message<?> message, @NonNull MessageChannel channel) {
                 StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
-                
+
                 if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
-                    // WebSocket bağlantısı kurulurken token doğrulama
                     String token = extractToken(accessor);
-                    logger.debug("WebSocket bağlantısı için token alındı: {}", (token != null ? "Token mevcut" : "Token bulunamadı"));
-                    
+                    logger.debug("WebSocket bağlantısı için token alındı: {}",
+                            token != null ? "Token mevcut" : "Token bulunamadı");
+
                     try {
                         if (token != null) {
-                            // Token'dan kullanıcı adını çıkar
                             String username = jwtService.extractUsername(token);
                             logger.debug("Token'dan kullanıcı adı çıkarıldı: {}", username);
-                            
+
                             if (username != null) {
                                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                                
-                                // Token geçerliliğini kontrol et
+
                                 if (jwtService.isTokenValid(token, userDetails)) {
-                                    // Standart authentication token oluştur
-                                    UsernamePasswordAuthenticationToken authentication = 
-                                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                                    
+                                    UsernamePasswordAuthenticationToken authentication =
+                                            new UsernamePasswordAuthenticationToken(
+                                                    userDetails, null, userDetails.getAuthorities()
+                                            );
                                     SecurityContextHolder.getContext().setAuthentication(authentication);
-                                    
-                                    // Principal'ı genişletilmiş bir sınıfla değiştir
+
                                     UserPrincipal customPrincipal = new UserPrincipal(username, userDetails);
                                     accessor.setUser(customPrincipal);
-                                    
-                                    logger.info("WebSocket bağlantısı için kullanıcı doğrulandı: {}", username);
+
+                                    logger.info("WebSocket kullanıcı doğrulandı: {}", username);
                                 } else {
-                                    logger.warn("WebSocket bağlantısı için geçersiz token: Token süresi dolmuş veya geçersiz");
+                                    logger.warn("Geçersiz token: süresi dolmuş veya hatalı");
                                 }
                             } else {
                                 logger.warn("Token'dan kullanıcı adı çıkarılamadı");
@@ -115,35 +114,32 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                             logger.warn("WebSocket bağlantısı için token bulunamadı");
                         }
                     } catch (Exception e) {
-                        logger.error("WebSocket token doğrulama sırasında hata: {}", e.getMessage());
+                        logger.error("WebSocket token doğrulama hatası: {}", e.getMessage());
                         logger.debug("Hata detayı:", e);
                     }
                 }
-                
+
                 return message;
             }
-            
+
             private String extractToken(StompHeaderAccessor accessor) {
                 try {
-                    // Önce Authorization başlığından token'i almayı dene
+                    // 1. Authorization header'dan al
                     String authHeader = accessor.getFirstNativeHeader("Authorization");
                     if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                        logger.debug("Token Authorization başlığından alındı");
+                        logger.debug("Token Authorization header'dan alındı");
                         return authHeader.substring(7);
                     }
-                    
-                    // Handshake başlıklarından token'i almayı dene
+
+                    // 2. Session attribute'dan al (handshake sırasında set edildiyse)
                     if (accessor.getSessionAttributes() != null) {
                         Object tokenObj = accessor.getSessionAttributes().get("token");
                         if (tokenObj != null) {
-                            logger.debug("Token handshake başlıklarından alındı");
+                            logger.debug("Token session attribute'dan alındı");
                             return tokenObj.toString();
                         }
                     }
-                    
-                    // NOT: Güvenlik nedeniyle URL parametrelerinden token çıkarma yöntemini kaldırdık
-                    // URL üzerinden token göndermek güvenli değildir
-                    
+
                     logger.debug("Token bulunamadı");
                     return null;
                 } catch (Exception e) {
@@ -152,8 +148,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 }
             }
         });
-        
-        // Hız sınırlaması için interceptor
+
+        // Rate limiter interceptor
         registration.interceptors(webSocketRateLimiter);
     }
 }

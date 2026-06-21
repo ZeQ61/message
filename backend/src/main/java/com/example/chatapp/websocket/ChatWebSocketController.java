@@ -1,5 +1,7 @@
 package com.example.chatapp.websocket;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import com.example.chatapp.model.Chat;
 import com.example.chatapp.model.User;
 import com.example.chatapp.model.UserPrincipal;
@@ -211,6 +213,7 @@ public class ChatWebSocketController {
     /**
      * Sohbete katılma mesajı için DTO sınıfı
      */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class JoinChatMessage {
         private Long chatId;
 

@@ -17,11 +17,12 @@ public class RedisMessagePublisher {
     
     private final RedisTemplate<String, Object> redisTemplate;
     private final String instanceId;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
     
-    public RedisMessagePublisher(RedisTemplate<String, Object> redisTemplate, String instanceId) {
+    public RedisMessagePublisher(RedisTemplate<String, Object> redisTemplate, String instanceId, ObjectMapper objectMapper) {
         this.redisTemplate = redisTemplate;
         this.instanceId = instanceId;
+        this.objectMapper = objectMapper;
     }
     
     /**
@@ -37,7 +38,7 @@ public class RedisMessagePublisher {
             // Mesajı zarfla
             MessageEnvelope envelope = new MessageEnvelope(instanceId, "CHAT", messagePayload);
             
-            // Redis'e gönder
+            // Envelope'u JSON string'e dönüştür ve Redis'e gönder
             String envelopeJson = objectMapper.writeValueAsString(envelope);
             redisTemplate.convertAndSend(channel, envelopeJson);
             
@@ -63,7 +64,7 @@ public class RedisMessagePublisher {
             // Mesajı zarfla
             MessageEnvelope envelope = new MessageEnvelope(instanceId, "GROUP", messagePayload);
             
-            // Redis'e gönder
+            // Envelope'u JSON string'e dönüştür ve Redis'e gönder
             String envelopeJson = objectMapper.writeValueAsString(envelope);
             redisTemplate.convertAndSend(channel, envelopeJson);
             
@@ -86,7 +87,7 @@ public class RedisMessagePublisher {
             // Mesajı zarfla
             MessageEnvelope envelope = new MessageEnvelope(instanceId, "STATUS", messagePayload);
             
-            // Redis'e gönder
+            // Envelope'u JSON string'e dönüştür ve Redis'e gönder
             String envelopeJson = objectMapper.writeValueAsString(envelope);
             redisTemplate.convertAndSend(channel, envelopeJson);
             
@@ -109,7 +110,7 @@ public class RedisMessagePublisher {
             // Mesajı zarfla
             MessageEnvelope envelope = new MessageEnvelope(instanceId, "FRIENDSHIP", messagePayload);
             
-            // Redis'e gönder
+            // Envelope'u JSON string'e dönüştür ve Redis'e gönder
             String envelopeJson = objectMapper.writeValueAsString(envelope);
             redisTemplate.convertAndSend(channel, envelopeJson);
             

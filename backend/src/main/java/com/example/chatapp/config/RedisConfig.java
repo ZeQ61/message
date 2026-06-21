@@ -8,7 +8,6 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.PatternTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.data.redis.listener.adapter.MessageListenerAdapter;
-import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -53,7 +52,9 @@ public class RedisConfig {
      */
     @Bean
     public MessageListenerAdapter chatMessageAdapter(RedisMessageSubscriber subscriber) {
-        return new MessageListenerAdapter(subscriber, "receiveChatMessage");
+        MessageListenerAdapter adapter = new MessageListenerAdapter(subscriber, "receiveChatMessage");
+        adapter.setSerializer(new StringRedisSerializer());
+        return adapter;
     }
 
     /**
@@ -61,7 +62,9 @@ public class RedisConfig {
      */
     @Bean
     public MessageListenerAdapter groupMessageAdapter(RedisMessageSubscriber subscriber) {
-        return new MessageListenerAdapter(subscriber, "receiveGroupMessage");
+        MessageListenerAdapter adapter = new MessageListenerAdapter(subscriber, "receiveGroupMessage");
+        adapter.setSerializer(new StringRedisSerializer());
+        return adapter;
     }
 
     /**
@@ -69,7 +72,9 @@ public class RedisConfig {
      */
     @Bean
     public MessageListenerAdapter statusMessageAdapter(RedisMessageSubscriber subscriber) {
-        return new MessageListenerAdapter(subscriber, "receiveStatusMessage");
+        MessageListenerAdapter adapter = new MessageListenerAdapter(subscriber, "receiveStatusMessage");
+        adapter.setSerializer(new StringRedisSerializer());
+        return adapter;
     }
 
     /**
@@ -77,7 +82,9 @@ public class RedisConfig {
      */
     @Bean
     public MessageListenerAdapter friendshipMessageAdapter(RedisMessageSubscriber subscriber) {
-        return new MessageListenerAdapter(subscriber, "receiveFriendshipMessage");
+        MessageListenerAdapter adapter = new MessageListenerAdapter(subscriber, "receiveFriendshipMessage");
+        adapter.setSerializer(new StringRedisSerializer());
+        return adapter;
     }
 
     /**
@@ -92,8 +99,8 @@ public class RedisConfig {
      * Redis mesaj yayınlayıcısı
      */
     @Bean
-    public RedisMessagePublisher redisMessagePublisher(RedisTemplate<String, Object> redisTemplate) {
-        return new RedisMessagePublisher(redisTemplate, instanceId);
+    public RedisMessagePublisher redisMessagePublisher(RedisTemplate<String, Object> redisTemplate, ObjectMapper objectMapper) {
+        return new RedisMessagePublisher(redisTemplate, instanceId, objectMapper);
     }
 
     /**
@@ -104,14 +111,12 @@ public class RedisConfig {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
         
-        // JSON serileştirme için ObjectMapper'ı yapılandır
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-        
-        // Key ve Value için farklı serileştiriciler kullan
+        // Key ve Value için StringRedisSerializer kullan
+        // Mesaj serileştirme/deserileştirme publisher/subscriber tarafında elle yapılır
         template.setKeySerializer(new StringRedisSerializer());
-        template.setValueSerializer(new Jackson2JsonRedisSerializer<>(Object.class));
+        template.setValueSerializer(new StringRedisSerializer());
+        template.setHashKeySerializer(new StringRedisSerializer());
+        template.setHashValueSerializer(new StringRedisSerializer());
         
         return template;
     }

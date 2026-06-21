@@ -1,15 +1,35 @@
-2025-06-13 01:13:07,135 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı:
-2025-06-13 01:13:07,139 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
-2025-06-13 01:13:07,139 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
-2025-06-13 01:13:07,139 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
-2025-06-13 01:13:08,105 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS ile) - CORS ayarları güncellendi
-2025-06-13 03:26:15,049 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı:
-2025-06-13 03:26:15,052 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
-2025-06-13 03:26:15,052 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
-2025-06-13 03:26:15,053 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
-2025-06-13 03:26:15,709 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS ile) - CORS ayarları güncellendi
-2025-06-13 03:32:52,046 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı:
-2025-06-13 03:32:52,047 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
-2025-06-13 03:32:52,047 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
-2025-06-13 03:32:52,048 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
-2025-06-13 03:32:52,655 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS ile) - CORS ayarları güncellendi
+2026-05-01 20:10:45,567 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı
+2026-05-01 20:10:45,569 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
+2026-05-01 20:10:45,569 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
+2026-05-01 20:10:45,570 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
+2026-05-01 20:10:46,316 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS aktif, origin pattern ile)
+2026-05-01 20:13:55,799 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı
+2026-05-01 20:13:55,802 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
+2026-05-01 20:13:55,803 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
+2026-05-01 20:13:55,803 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
+2026-05-01 20:13:56,506 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS aktif, origin pattern ile)
+2026-05-01 20:24:45,777 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı
+2026-05-01 20:24:45,777 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
+2026-05-01 20:24:45,778 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
+2026-05-01 20:24:45,778 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
+2026-05-01 20:24:46,709 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS aktif, origin pattern ile)
+2026-05-01 20:31:15,244 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı
+2026-05-01 20:31:15,244 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
+2026-05-01 20:31:15,245 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
+2026-05-01 20:31:15,245 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
+2026-05-01 20:31:15,940 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS aktif, origin pattern ile)
+2026-05-01 20:33:12,923 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı
+2026-05-01 20:33:12,924 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
+2026-05-01 20:33:12,924 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
+2026-05-01 20:33:12,924 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
+2026-05-01 20:33:13,635 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS aktif, origin pattern ile)
+2026-05-01 20:35:57,544 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı
+2026-05-01 20:35:57,545 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
+2026-05-01 20:35:57,545 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
+2026-05-01 20:35:57,546 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
+2026-05-01 20:35:58,218 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS aktif, origin pattern ile)
+2026-05-01 20:49:57,914 INFO c.e.c.c.WebSocketConfig [main] WebSocket mesaj brokeri yapılandırıldı
+2026-05-01 20:49:57,915 DEBUG c.e.c.c.WebSocketConfig [main] - Broker ön ekleri: /topic, /queue, /user
+2026-05-01 20:49:57,915 DEBUG c.e.c.c.WebSocketConfig [main] - Uygulama hedef ön eki: /app
+2026-05-01 20:49:57,915 DEBUG c.e.c.c.WebSocketConfig [main] - Kullanıcı hedef ön eki: /user
+2026-05-01 20:49:58,492 INFO c.e.c.c.WebSocketConfig [main] WebSocket endpoint kaydedildi: /ws (SockJS aktif, origin pattern ile)

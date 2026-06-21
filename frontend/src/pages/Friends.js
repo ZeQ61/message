@@ -370,7 +370,7 @@ const Friends = () => {
                       <div className="friend-avatar">
                         {friend.profileImageUrl ? (
                           <img 
-                            src={friend.profileImageUrl.startsWith('http') ? friend.profileImageUrl : `https://backend-gq5v.onrender.com${friend.profileImageUrl}`} 
+                            src={friend.profileImageUrl.startsWith('http') ? friend.profileImageUrl : `https://api.zekicalikoglu.info${friend.profileImageUrl}`} 
                             alt={`${friend.username} profil fotoğrafı`}
                             crossOrigin="anonymous"
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
@@ -440,7 +440,7 @@ const Friends = () => {
                     <div className="user-avatar">
                       {request.requester.profileImageUrl ? (
                         <img 
-                          src={request.requester.profileImageUrl.startsWith('http') ? request.requester.profileImageUrl : `https://backend-gq5v.onrender.com${request.requester.profileImageUrl}`} 
+                          src={request.requester.profileImageUrl.startsWith('http') ? request.requester.profileImageUrl : `https://api.zekicalikoglu.info${request.requester.profileImageUrl}`} 
                           alt={request.requester.username || 'Kullanıcı'} 
                           crossOrigin="anonymous"
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
@@ -495,7 +495,7 @@ const Friends = () => {
                     <div className="user-avatar">
                       {request.receiver.profileImageUrl ? (
                         <img 
-                          src={request.receiver.profileImageUrl.startsWith('http') ? request.receiver.profileImageUrl : `https://backend-gq5v.onrender.com${request.receiver.profileImageUrl}`} 
+                          src={request.receiver.profileImageUrl.startsWith('http') ? request.receiver.profileImageUrl : `https://api.zekicalikoglu.info${request.receiver.profileImageUrl}`} 
                           alt={request.receiver.username || 'Kullanıcı'} 
                           crossOrigin="anonymous"
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}

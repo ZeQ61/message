@@ -45,19 +45,41 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+
                         // OPTIONS preflight isteklerini her zaman izin ver
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // Public endpoints
+
+                        // ✅ Public auth endpointleri
                         .requestMatchers("/user/login", "/user/register").permitAll()
                         .requestMatchers("/admin/login", "/admin/register").permitAll()
-                        // WebSocket
-                        .requestMatchers("/ws/**", "/ws/info").permitAll()
-                        // Dosya erişimi
+
+                        // ✅ WebSocket — SockJS tüm transport path'leri dahil
+                        .requestMatchers(
+                                "/ws/**",
+                                "/ws/info",
+                                "/ws/websocket",
+                                "/ws/*/websocket",
+                                "/ws/*/xhr_streaming",
+                                "/ws/*/xhr_streaming/**",
+                                "/ws/*/xhr",
+                                "/ws/*/xhr/**",
+                                "/ws/*/eventsource",
+                                "/ws/*/htmlfile",
+                                "/ws/*/jsonp",
+                                "/ws/*/jsonp_send"
+                        ).permitAll()
+
+                        // ✅ Dosya erişimi
                         .requestMatchers("/user/images/**", "/uploads/**").permitAll()
                         .requestMatchers("/resources/**", "/static/**", "/images/**").permitAll()
-                        // Diğer public endpointler
+
+                        // ✅ Diğer public endpointler
                         .requestMatchers("/api/users/fix-profile-images").permitAll()
                         .requestMatchers("/user/users/search").permitAll()
+
+                        // ✅ Hata sayfasına izin ver (Gerçek hatayı görebilmek için)
+                        .requestMatchers("/error").permitAll()
+
                         // Geri kalan her şey authentication gerektirir
                         .anyRequest().authenticated()
                 )
@@ -73,8 +95,10 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(Arrays.asList(
-                "https://frontend-gamma-six-67.vercel.app",
+        // ✅ allowedOrigins yerine allowedOriginPatterns — credentials ile uyumlu
+        config.setAllowedOriginPatterns(Arrays.asList(
+                "https://zekicalikoglu.info",
+                "https://*.zekicalikoglu.info",
                 "http://localhost:3000"
         ));
 
@@ -82,10 +106,15 @@ public class SecurityConfig {
                 "GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"
         ));
 
-        // ÖNEMLİ: Liste yerine addAllowedHeader kullan
         config.addAllowedHeader("*");
 
-        config.setExposedHeaders(Arrays.asList("Authorization"));
+        // ✅ WebSocket handshake için Upgrade ve Connection header'larını da aç
+        config.setExposedHeaders(Arrays.asList(
+                "Authorization",
+                "Upgrade",
+                "Connection"
+        ));
+
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 

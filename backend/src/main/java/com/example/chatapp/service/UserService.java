@@ -4,6 +4,9 @@ import com.example.chatapp.dto.LoginRequest;
 import com.example.chatapp.dto.ProfileResponse;
 import com.example.chatapp.dto.ProfileUpdateRequest;
 import com.example.chatapp.dto.RegisterRequest;
+import com.example.chatapp.exception.ApiException;
+import com.example.chatapp.exception.AuthenticationException;
+import com.example.chatapp.exception.ResourceNotFoundException;
 import com.example.chatapp.model.User;
 import com.example.chatapp.repository.UserRepository;
 import com.example.chatapp.websocket.StatusMessage;
@@ -67,7 +70,7 @@ public class UserService {
      */
     public User findByUsername(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kullanıcı bulunamadı: " + username));
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı", username));
     }
     
     /**
@@ -86,19 +89,21 @@ public class UserService {
      */
     public User getUserById(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kullanıcı bulunamadı: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı", userId));
     }
 
     // Kullanıcı kayıt işlemi
-    public String registerUser(RegisterRequest registerRequest) throws Exception {
-        if (registerRequest.getIsim() == null || registerRequest.getSoyad() == null || registerRequest.getUsername() == null || registerRequest.getPassword() == null || registerRequest.getEmail() == null) {
-            throw new Exception("Kullanıcı adı, şifre ve email boş olamaz.");
+    public String registerUser(RegisterRequest registerRequest) {
+        if (registerRequest.getIsim() == null || registerRequest.getSoyad() == null
+                || registerRequest.getUsername() == null || registerRequest.getPassword() == null
+                || registerRequest.getEmail() == null) {
+            throw new IllegalArgumentException("Kullanıcı adı, şifre ve email boş olamaz.");
         }
         if (userRepository.existsByUsername(registerRequest.getUsername())) {
-            throw new Exception("Bu isim zaten var");
+            throw new IllegalArgumentException("Bu kullanıcı adı zaten kullanımda");
         }
         if (userRepository.existsByEmail(registerRequest.getEmail())) {
-            throw new Exception("Bu E-mail zaten var");
+            throw new IllegalArgumentException("Bu e-posta adresi zaten kullanımda");
         }
         User user = new User();
         user.setBio("Merhaba, ben " + registerRequest.getUsername());
@@ -120,42 +125,41 @@ public class UserService {
     }
 
     // Kullanıcı girişi işlemi
-    public String loginUser(LoginRequest loginRequest) throws Exception {
+    public String loginUser(LoginRequest loginRequest) {
         if (loginRequest.getUsername() == null || loginRequest.getPassword() == null) {
-            throw new Exception("Kullanıcı adı ve şifre boş olamaz.");
+            throw new IllegalArgumentException("Kullanıcı adı ve şifre boş olamaz.");
         }
 
         Optional<User> userOpt = userRepository.findByUsername(loginRequest.getUsername());
 
         if (userOpt.isEmpty()) {
-            throw new Exception("Kullanıcı bulunamadı.");
+            throw new AuthenticationException("Kullanıcı bulunamadı.");
         }
 
         User user = userOpt.get();
-        
+
         // Şifreyi BCrypt ile doğrula
         if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            throw new Exception("Şifre yanlış.");
+            throw new AuthenticationException("Şifre yanlış.");
         }
-        
+
         // Kullanıcı girişinde online durumunu değiştirmiyoruz
         // Kullanıcı son durumunu koruyor
-        
+
         // Şifre doğruysa token oluştur ve dön
         return jwtService.generateToken(loginRequest.getUsername());
     }
 
-    // Profil bilgisini getirdxcdcdscdc
-    public ProfileResponse getProfile(String token) throws Exception {
-
-        if (token.isEmpty()) {
-            throw new Exception("token bulunamadı.");
+    // Profil bilgisini getir
+    public ProfileResponse getProfile(String token) {
+        if (token == null || token.isEmpty()) {
+            throw new AuthenticationException("Token bulunamadı.");
         }
         String userName = jwtService.extractUsername(token);
         Optional<User> user = userRepository.findByUsername(userName);
 
         if (user.isEmpty()) {
-            throw new Exception("Kullanıcı bulunamadı.");
+            throw new ResourceNotFoundException("Kullanıcı", userName);
         }
         return ProfileResponse.builder()
                 .id(user.get().getId())
@@ -170,16 +174,16 @@ public class UserService {
     }
     
     // Profil güncelleme
-    public ProfileResponse updateProfile(String token, ProfileUpdateRequest updateRequest) throws Exception {
-        if (token.isEmpty()) {
-            throw new Exception("Token bulunamadı.");
+    public ProfileResponse updateProfile(String token, ProfileUpdateRequest updateRequest) {
+        if (token == null || token.isEmpty()) {
+            throw new AuthenticationException("Token bulunamadı.");
         }
-        
+
         String username = jwtService.extractUsername(token);
         Optional<User> userOpt = userRepository.findByUsername(username);
-        
+
         if (userOpt.isEmpty()) {
-            throw new Exception("Kullanıcı bulunamadı.");
+            throw new ResourceNotFoundException("Kullanıcı", username);
         }
         
         User user = userOpt.get();
@@ -218,9 +222,9 @@ public class UserService {
                 .build();
     }
 
-    public ProfileResponse updateProfileImage(String token, MultipartFile file) throws Exception {
+    public ProfileResponse updateProfileImage(String token, MultipartFile file) {
         if (token == null || token.isEmpty()) {
-            throw new Exception("Token bulunamadı.");
+            throw new AuthenticationException("Token bulunamadı.");
         }
 
         System.out.println("Profil resmi yükleme işlemi başladı");
@@ -229,14 +233,14 @@ public class UserService {
         Optional<User> userOpt = userRepository.findByUsername(username);
 
         if (userOpt.isEmpty()) {
-            throw new Exception("Kullanıcı bulunamadı.");
+            throw new ResourceNotFoundException("Kullanıcı", username);
         }
 
         User user = userOpt.get();
         System.out.println("Kullanıcı bulundu: " + user.getUsername());
 
         if (file == null || file.isEmpty()) {
-            throw new Exception("Yüklenen dosya boş veya geçersiz.");
+            throw new IllegalArgumentException("Yüklenen dosya boş veya geçersiz.");
         }
 
         System.out.println("Yüklenen dosya adı: " + file.getOriginalFilename() + ", boyutu: " + file.getSize() + " bytes");
@@ -247,7 +251,7 @@ public class UserService {
             uploadResult = cloudinaryService.upload(file);
         } catch (IOException e) {
             System.err.println("Cloudinary yükleme hatası: " + e.getMessage());
-            throw new Exception("Dosya yüklenemedi: " + e.getMessage());
+            throw new ApiException("Dosya yüklenemedi: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
         String newFileUrl = (String) uploadResult.get("secure_url");
@@ -284,7 +288,12 @@ public class UserService {
             int uploadIndex = Arrays.asList(parts).indexOf("upload");
             if (uploadIndex != -1 && uploadIndex + 1 < parts.length) {
                 StringBuilder publicId = new StringBuilder();
-                for (int i = uploadIndex + 1; i < parts.length; i++) {
+                int startIndex = uploadIndex + 1;
+                // Version numarasını atla (v123456 formatında)
+                if (startIndex < parts.length && parts[startIndex].matches("v\\d+")) {
+                    startIndex++;
+                }
+                for (int i = startIndex; i < parts.length; i++) {
                     publicId.append(parts[i]);
                     if (i < parts.length - 1) publicId.append("/");
                 }
@@ -317,53 +326,49 @@ public class UserService {
 
     // Profil fotoğrafını getir
     public Resource loadImageAsResource(String fileName) {
+        Path filePath = getUploadPath().resolve(fileName).normalize();
+        System.out.println("Resim dosyası yolu: " + filePath.toAbsolutePath());
+
         try {
-            Path filePath = getUploadPath().resolve(fileName).normalize();
-            System.out.println("Resim dosyası yolu: " + filePath.toAbsolutePath());
-            
             Resource resource = new UrlResource(filePath.toUri());
             if (resource.exists()) {
                 System.out.println("Resim dosyası bulundu ve yüklendi");
                 return resource;
             } else {
                 System.err.println("Dosya bulunamadı: " + fileName + " - Yol: " + filePath.toAbsolutePath());
-                throw new RuntimeException("Dosya bulunamadı: " + fileName);
+                throw new ResourceNotFoundException("Dosya", fileName);
             }
         } catch (MalformedURLException e) {
             System.err.println("URL dönüşümü hatası: " + e.getMessage());
             e.printStackTrace();
-            throw new RuntimeException("Dosya bulunamadı: " + fileName, e);
-        } catch (Exception e) {
-            System.err.println("Genel hata: " + e.getMessage());
-            e.printStackTrace();
-            throw new RuntimeException("Dosya yüklenirken bir hata oluştu: " + e.getMessage());
+            throw new ResourceNotFoundException("Dosya", fileName);
         }
     }
     
     // Online durum güncelleme
-    public ProfileResponse updateOnlineStatus(String token, boolean isOnline) throws Exception {
+    public ProfileResponse updateOnlineStatus(String token, boolean isOnline) {
         System.out.println("UserService: Updating online status to: " + isOnline + " for token: " + token.substring(0, 10) + "...");
-        
+
         if (token == null || token.isEmpty()) {
             System.err.println("Token is empty or null");
-            throw new Exception("Token bulunamadı.");
+            throw new AuthenticationException("Token bulunamadı.");
         }
-        
+
         try {
             // Token'dan kullanıcı adını çıkar
             String username = jwtService.extractUsername(token);
             System.out.println("UserService: Extracted username from token: " + username);
-            
+
             if (username == null || username.isEmpty()) {
-                throw new Exception("Geçersiz token - kullanıcı adı alınamadı");
+                throw new AuthenticationException("Geçersiz token - kullanıcı adı alınamadı");
             }
-            
+
             // Kullanıcıyı bul
             Optional<User> userOpt = userRepository.findByUsername(username);
-            
+
             if (userOpt.isEmpty()) {
                 System.err.println("User not found for username: " + username);
-                throw new Exception("Kullanıcı bulunamadı.");
+                throw new ResourceNotFoundException("Kullanıcı", username);
             }
             
             User user = userOpt.get();
@@ -389,7 +394,7 @@ public class UserService {
                 savedUser = userRepository.save(savedUser);
                 
                 if (savedUser.isOnline() != newStatus) {
-                    throw new Exception("Durum güncellemesi veritabanına kaydedilemedi.");
+                    throw new ApiException("Durum güncellemesi veritabanına kaydedilemedi.", HttpStatus.INTERNAL_SERVER_ERROR);
                 }
             }
             

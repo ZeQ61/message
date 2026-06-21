@@ -13,7 +13,7 @@ const AdminLogin = () => {
   const [tokenDebug, setTokenDebug] = useState('');
   const navigate = useNavigate();
   
-  // Sayfa yüklendiğinde localStorage'ı temizle (debug için)
+  // Sayfa yüklendiğinde localStorage'ı temizle (debug için) sfsd
   useEffect(() => {
     localStorage.removeItem('adminToken');
     localStorage.removeItem('isAdmin');

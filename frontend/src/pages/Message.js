@@ -261,8 +261,7 @@ const Message = () => {
         // WebSocket bağlantısını başlat - token kontrolü içeride yapılıyor
         const wsConnection = await websocketService.ensureConnected();
         
-        // Mesaj dinleyicisini yeniden ekle (bağlantı sonrası)
-        addMessageListener(handleNewMessage);
+        // Mesaj dinleyicisi merkezi useEffect'e taşındı
         
         // Bağlantı başarılı oldu mu kontrol et
         if (wsConnection.connected) {
@@ -299,7 +298,6 @@ const Message = () => {
               if (retryConnection.connected) {
                 console.log('WebSocket bağlantısı yeniden kuruldu');
                 joinChat(chatId);
-                addMessageListener(handleNewMessage);
               }
             } catch (e) {
               console.error('Yeniden bağlanma başarısız:', e);
@@ -446,9 +444,6 @@ const Message = () => {
                 if (newConnection.connected) {
                   console.log('WebSocket bağlantısı yeniden kuruldu, artık mesaj gönderebilirsiniz.');
                   showToast('Bağlantı yeniden kuruldu, tekrar deneyebilirsiniz.', 'success');
-                  
-                  // Yeniden bağlandıktan sonra mesaj dinleyicisini tekrar ekle
-                  addMessageListener(handleNewMessage);
                 } else {
                   showToast('Bağlantı yeniden kurulamadı. Lütfen sayfayı yenileyiniz.', 'error');
                 }
@@ -706,10 +701,6 @@ const Message = () => {
           if (reconnection.connected) {
             console.log('WebSocket bağlantısı yeniden kuruldu');
             
-            // Mesaj dinleyicisini ekle (varsa)
-            removeMessageListener(handleNewMessage); // Önce mevcut dinleyiciyi kaldır
-            addMessageListener(handleNewMessage);  // Sonra yeniden ekle
-            
             // Eğer seçili sohbet varsa, sohbete katıl
             if (selectedChat && selectedChat.id) {
               try {
@@ -758,9 +749,8 @@ const Message = () => {
           showToast('Anlık mesajlaşma bağlantısı kurulamadı. Mesajlarınız gecikmeli olarak görüntülenebilir.', 'warning');
         }
         
-        // Mesaj dinleyicisini ekle - yeni mesajlar geldiğinde ekrana yansıtacak
-        addMessageListener(handleNewMessage);
-        console.log('Mesaj dinleyicisi eklendi');
+        // Mesaj dinleyicisi merkezi useEffect'e taşındı
+        console.log('Mesaj dinleyicisi merkezi useEffect tarafından yönetilecek');
         
         // Durum dinleyicisini ekle - kullanıcı durumlarını takip etmek için
         websocketService.addStatusUpdateListener(handleStatusUpdate);
@@ -786,8 +776,6 @@ const Message = () => {
               
               if (reconnection.connected) {
                 console.log('WebSocket bağlantısı yeniden kuruldu');
-                // Hiçbir dinleyici yoksa tekrar ekleyelim
-                addMessageListener(handleNewMessage);
                 
                 // Seçili sohbet varsa, sohbete katıl
                 if (selectedChat && selectedChat.id) {
@@ -818,9 +806,8 @@ const Message = () => {
     // Component unmount olduğunda dinleyiciyi kaldır ve WebSocket bağlantısını kapat
     return () => {
       console.log('Message sayfasından çıkılıyor...');
-      removeMessageListener(handleNewMessage);
       websocketService.removeStatusUpdateListener(handleStatusUpdate);
-      console.log('Mesaj ve durum dinleyicileri kaldırıldı');
+      console.log('Durum dinleyicileri kaldırıldı');
       
       // WebSocket bağlantısını kapat
       try {
@@ -856,9 +843,6 @@ const Message = () => {
             try {
               joinChat(selectedChat.id);
               console.log(`${selectedChat.id} ID'li sohbete katılındı`);
-              
-              // Yeni mesaj dinleyicisini aktif et
-              addMessageListener(handleNewMessage);
             } catch (joinError) {
               console.error('Sohbete katılırken hata:', joinError);
             }
@@ -875,6 +859,19 @@ const Message = () => {
     }
   }, [selectedChat?.id, user?.id]); // Sadece sohbet ID'si veya kullanıcı ID'si değiştiğinde tetikle
   
+  // MERKEZİ MESAJ DİNLEYİCİ YÖNETİMİ
+  // handleNewMessage fonksiyonu her render'da yeniden oluşturulduğu için
+  // bu useEffect her render'da çalışır, eski dinleyiciyi siler ve yenisini ekler.
+  // Bu sayede mesajların 3-4 kez duplicate gelmesi (çoğalması) engellenir.
+  useEffect(() => {
+    if (user) {
+      addMessageListener(handleNewMessage);
+      return () => {
+        removeMessageListener(handleNewMessage);
+      };
+    }
+  });
+
   // Toast bildirimi göster
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
@@ -1062,7 +1059,7 @@ const Message = () => {
                               <img 
                                 src={chat.participants.filter(p => p.id !== user.id)[0]?.profileImageUrl.startsWith('http') 
                                   ? chat.participants.filter(p => p.id !== user.id)[0]?.profileImageUrl 
-                                  : `https://backend-gq5v.onrender.com${chat.participants.filter(p => p.id !== user.id)[0]?.profileImageUrl}`
+                                  : `https://api.zekicalikoglu.info${chat.participants.filter(p => p.id !== user.id)[0]?.profileImageUrl}`
                                 } 
                                 alt={`${chat.participants.filter(p => p.id !== user.id)[0]?.username} profil fotoğrafı`}
                                 onError={(e) => {
@@ -1138,7 +1135,7 @@ const Message = () => {
                             <img 
                               src={selectedChat.participants.filter(p => p.id !== user.id)[0]?.profileImageUrl.startsWith('http') 
                                 ? selectedChat.participants.filter(p => p.id !== user.id)[0]?.profileImageUrl 
-                                : `https://backend-gq5v.onrender.com${selectedChat.participants.filter(p => p.id !== user.id)[0]?.profileImageUrl}`
+                                : `https://api.zekicalikoglu.info${selectedChat.participants.filter(p => p.id !== user.id)[0]?.profileImageUrl}`
                               } 
                               alt={`${selectedChat.participants.filter(p => p.id !== user.id)[0]?.username} profil fotoğrafı`}
                               onError={(e) => {
@@ -1251,7 +1248,7 @@ const Message = () => {
                               <img 
                                 src={friend.profileImageUrl.startsWith('http') 
                                   ? friend.profileImageUrl 
-                                  : `https://backend-gq5v.onrender.com${friend.profileImageUrl}`
+                                  : `https://api.zekicalikoglu.info${friend.profileImageUrl}`
                                 }
                                 alt={`${friend.username} profil fotoğrafı`}
                                 onError={(e) => {

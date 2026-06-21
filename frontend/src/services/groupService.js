@@ -1,7 +1,7 @@
 import axios from 'axios';
 import api from './api';
 
-const API_URL = 'https://backend-gq5v.onrender.com';
+const API_URL = 'https://api.zekicalikoglu.info';
 
 // Grup API servisi - Bu tanımlama kaldırıldı çünkü zaten api import edildi
 // Servisleri api ile çağıracağız
