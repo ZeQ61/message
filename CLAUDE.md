@@ -26,8 +26,23 @@ Gerçek zamanlı mesajlaşma uygulaması. Monorepo:
 - Kod yorumları ve log mesajları mevcut stile uygun olarak Türkçe.
 - Komutlar: backend `cd backend && ./mvnw -q compile` / `./mvnw test`; frontend `cd frontend && npm ci && CI=true npm test -- --watchAll=false` / `npm run build`.
 
-## Alt ajanlar (`.claude/agents/`)
-`spring-backend-dev`, `react-frontend-dev`, `realtime-messaging-specialist`, `security-auditor`, `test-engineer`, `fullstack-code-reviewer`
+## Orkestrasyon (kullanıcı talimatı)
+Kullanıcı görevlerde ajan adı vermez. Ana ajan orkestra şefidir: görevi analiz eder, parçalara böler, her parçayı uygun alt ajana verir, sonuçları birleştirip doğrular ve kullanıcıya özetler. Kullanıcıya hangi ajanı kullanacağını sormaz.
+
+| Görev türü | Ajan |
+|---|---|
+| REST endpoint, service, JPA entity/repository, DTO, SecurityConfig | `spring-backend-dev` |
+| Sayfa, bileşen, axios servisleri, SCSS, routing | `react-frontend-dev` |
+| WebSocket/STOMP, Redis pub/sub, yazıyor/online durumu, bildirim, çift/kayıp mesaj | `realtime-messaging-specialist` |
+| Güvenlik incelemesi (salt okunur) | `security-auditor` |
+| Test yazma/çalıştırma | `test-engineer` |
+| Değişiklik bittikten sonra inceleme (salt okunur) | `fullstack-code-reviewer` |
+
+Akış:
+1. Görevi böl. Hem backend hem frontend gerektiriyorsa önce sözleşmeyi (method, path, payload / STOMP hedefi) ana ajan belirler ve iki ajana aynı sözleşmeyi verir; bağımsız parçalar paralel çalışır.
+2. Kod değiştiren işlerden sonra `test-engineer` (gerekiyorsa) ve ardından `fullstack-code-reviewer` çalışır; bulunan hatalar ilgili ajana geri verilir.
+3. Tek dosyalık / birkaç satırlık küçük işleri ana ajan kendisi yapar (alt ajan başlatmak bu işlerde daha çok token harcar).
+4. Ajanlara verilen talimat kendi içinde yeterli olmalı: amaç, ilgili dosyalar, sözleşme, bitti kriteri.
 
 ## Skill'ler (`.claude/skills/`)
 `add-rest-endpoint`, `add-websocket-event`, `db-schema-change`, `api-contract-check`, `build-and-test`
