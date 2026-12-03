@@ -8,6 +8,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authorization.AuthorizationManagers;
+import org.springframework.security.authorization.AuthorityAuthorizationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -51,7 +53,8 @@ public class SecurityConfig {
 
                         // ✅ Public auth endpointleri
                         .requestMatchers("/user/login", "/user/register").permitAll()
-                        .requestMatchers("/admin/login", "/admin/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/admin/login").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
 
                         // ✅ WebSocket — SockJS tüm transport path'leri dahil
                         .requestMatchers(
@@ -67,22 +70,23 @@ public class SecurityConfig {
                                 "/ws/*/htmlfile",
                                 "/ws/*/jsonp",
                                 "/ws/*/jsonp_send"
-                        ).permitAll()
+                        ).access(AuthorizationManagers.not(AuthorityAuthorizationManager.hasRole("ADMIN")))
 
                         // ✅ Dosya erişimi
                         .requestMatchers("/user/images/**", "/uploads/**").permitAll()
                         .requestMatchers("/resources/**", "/static/**", "/images/**").permitAll()
 
                         // ✅ Diğer public endpointler
-                        .requestMatchers("/api/users/fix-profile-images").permitAll()
-                        .requestMatchers("/user/users/search").permitAll()
+                        .requestMatchers("/user/users/search").hasRole("USER")
 
                         // ✅ Hata sayfasına izin ver (Gerçek hatayı görebilmek için)
                         .requestMatchers("/error").permitAll()
 
                         // Geri kalan her şey authentication gerektirir
-                        .anyRequest().authenticated()
+                        .anyRequest().hasRole("USER")
                 )
+                .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, failure) ->
+                        response.setStatus(401)))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )

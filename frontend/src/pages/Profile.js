@@ -152,7 +152,6 @@ const Profile = () => {
           
           console.log("Profil resmi yükleme başlatılıyor...");
           const uploadResponse = await uploadProfileImage(profileForm.selectedFile);
-          console.log("Yükleme yanıtı:", uploadResponse);
           
           if (!uploadResponse) {
             setFormError('Profil resmi yüklenirken bir hata oluştu.');
@@ -167,13 +166,13 @@ const Profile = () => {
           } else if (typeof uploadResponse?.data === 'string') {
             profileImageUrlToUse = uploadResponse.data;
           } else {
-            console.error("Beklenmeyen uploadResponse formatı:", uploadResponse);
+            console.error("Beklenmeyen uploadResponse formatı.");
             setFormError('Profil resmi URL\'si alınamadı.');
             return;
           }
           console.log("Profil resmi URL'si:", profileImageUrlToUse);
         } catch (error) {
-          console.error("Profil resmi yükleme hatası:", error);
+          console.error("Profil resmi yükleme hatası.");
           setFormError('Profil resmi yüklenirken bir hata oluştu');
           return;
         } finally {
@@ -199,7 +198,6 @@ const Profile = () => {
         updateData.profileImageUrl = profileImageUrlToUse;
       }
       
-      console.log("Profil güncelleme verileri:", updateData);
       
       const result = await updateProfile(updateData);
       
@@ -231,7 +229,7 @@ const Profile = () => {
         setFormError('Profil güncellenirken bir hata oluştu');
       }
     } catch (error) {
-      console.error("Profil güncelleme hatası:", error);
+      console.error("Profil güncelleme hatası.");
       setFormError('Profil güncellenirken bir hata oluştu');
     } finally {
       setLoading(false);

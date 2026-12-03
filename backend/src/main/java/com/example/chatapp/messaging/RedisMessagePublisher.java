@@ -44,7 +44,7 @@ public class RedisMessagePublisher {
             
             logger.debug("Chat mesajı Redis'e yayınlandı: kanal={}, hedef={}", channel, targetUsername);
         } catch (JsonProcessingException e) {
-            logger.error("Chat mesajı Redis'e yayınlanırken hata: {}", e.getMessage(), e);
+            logger.error("Chat mesajı Redis'e yayınlanırken hata: {}", e.getClass().getSimpleName());
         }
     }
     
@@ -70,7 +70,7 @@ public class RedisMessagePublisher {
             
             logger.debug("Grup mesajı Redis'e yayınlandı: kanal={}, grup={}", channel, groupId);
         } catch (JsonProcessingException e) {
-            logger.error("Grup mesajı Redis'e yayınlanırken hata: {}", e.getMessage(), e);
+            logger.error("Grup mesajı Redis'e yayınlanırken hata: {}", e.getClass().getSimpleName());
         }
     }
     
@@ -93,7 +93,7 @@ public class RedisMessagePublisher {
             
             logger.debug("Durum mesajı Redis'e yayınlandı: kanal={}", channel);
         } catch (JsonProcessingException e) {
-            logger.error("Durum mesajı Redis'e yayınlanırken hata: {}", e.getMessage(), e);
+            logger.error("Durum mesajı Redis'e yayınlanırken hata: {}", e.getClass().getSimpleName());
         }
     }
     
@@ -116,7 +116,7 @@ public class RedisMessagePublisher {
             
             logger.debug("Arkadaşlık mesajı Redis'e yayınlandı: kanal={}, hedef={}", channel, targetUsername);
         } catch (JsonProcessingException e) {
-            logger.error("Arkadaşlık mesajı Redis'e yayınlanırken hata: {}", e.getMessage(), e);
+            logger.error("Arkadaşlık mesajı Redis'e yayınlanırken hata: {}", e.getClass().getSimpleName());
         }
     }
 } 

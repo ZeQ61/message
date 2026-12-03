@@ -21,7 +21,7 @@ class ChatService {
       return []; // Veri yoksa boş dizi döndür
     })
     .catch(error => {
-      console.error('Sohbetler getirilirken hata:', error);
+      console.error('Sohbetler getirilirken hata.');
       return []; // Hata durumunda boş dizi döndür
     });
   }
@@ -53,7 +53,7 @@ class ChatService {
       return [];
     })
     .catch(error => {
-      console.error(`${chatId} ID'li sohbetin mesajları getirilirken hata:`, error);
+      console.error(`${chatId} ID'li sohbetin mesajları getirilirken hata.`);
       throw error;
     });
   }
@@ -150,27 +150,6 @@ class ChatService {
   }
 
   /**
-   * Kullanıcıyı bir sohbete zorla ekler (sohbet hatalarını düzeltmek için)
-   */
-  forceAddUserToChat(chatId, userId) {
-    return axios.post(`${API_BASE_URL}/api/chats/${chatId}/force-add/${userId}`, {}, {
-      headers: {
-        'Authorization': `Bearer ${AuthService.getToken()}`
-      }
-    })
-    .then(response => {
-      if (response && response.data) {
-        return response.data;
-      }
-      return { success: false };
-    })
-    .catch(error => {
-      console.error('Kullanıcı sohbete eklenirken hata:', error);
-      return { success: false, error: error.message };
-    });
-  }
-
-  /**
    * Bir sohbeti silmek için API çağrısı yapar
    */
   deleteChat(chatId) {
@@ -186,7 +165,7 @@ class ChatService {
       return { success: true };
     })
     .catch(error => {
-      console.error('Sohbet silinirken hata:', error);
+      console.error('Sohbet silinirken hata.');
       return { success: false, error: error.message };
     });
   }

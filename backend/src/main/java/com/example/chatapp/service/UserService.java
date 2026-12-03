@@ -110,7 +110,7 @@ public class UserService {
         user.setCreatedAt(LocalDateTime.now());
         user.setIsim(registerRequest.getIsim());
         user.setSoyad(registerRequest.getSoyad());
-        user.setProfileImageUrl("default-avatar.png");
+        user.setProfileImageUrl(User.DEFAULT_PROFILE_IMAGE);
         user.setOnline(false);
         user.setUpdatedAt(null);
         user.setUsername(registerRequest.getUsername());
@@ -347,125 +347,97 @@ public class UserService {
     
     // Online durum güncelleme
     public ProfileResponse updateOnlineStatus(String token, boolean isOnline) {
-        System.out.println("UserService: Updating online status to: " + isOnline + " for token: " + token.substring(0, 10) + "...");
 
         if (token == null || token.isEmpty()) {
-            System.err.println("Token is empty or null");
             throw new AuthenticationException("Token bulunamadı.");
         }
 
-        try {
-            // Token'dan kullanıcı adını çıkar
-            String username = jwtService.extractUsername(token);
-            System.out.println("UserService: Extracted username from token: " + username);
+        // Token'dan kullanıcı adını çıkar
+        String username = jwtService.extractUsername(token);
 
-            if (username == null || username.isEmpty()) {
-                throw new AuthenticationException("Geçersiz token - kullanıcı adı alınamadı");
-            }
-
-            // Kullanıcıyı bul
-            Optional<User> userOpt = userRepository.findByUsername(username);
-
-            if (userOpt.isEmpty()) {
-                System.err.println("User not found for username: " + username);
-                throw new ResourceNotFoundException("Kullanıcı", username);
-            }
-            
-            User user = userOpt.get();
-            System.out.println("UserService: Found user: " + user.getUsername() + ", current online status: " + user.isOnline());
-            
-            // Online durumunu güncelle - Boolean değerini double-check et
-            boolean newStatus = Boolean.valueOf(isOnline);
-            System.out.println("UserService: Setting status to " + newStatus + " (boolean type)");
-            user.setOnline(newStatus);
-            
-            // Güncelleme zamanını ayarla
-            user.setUpdatedAt(LocalDateTime.now());
-            
-            // Kullanıcıyı kaydet
-            User savedUser = userRepository.save(user);
-            
-            // Veritabanına doğru kaydedildiğinden emin ol
-            if (savedUser.isOnline() != newStatus) {
-                System.err.println("WARNING: Database update did not reflect the requested status change!");
-                System.err.println("Requested: " + newStatus + ", Saved: " + savedUser.isOnline());
-                // Tekrar kaydetmeyi dene
-                savedUser.setOnline(newStatus);
-                savedUser = userRepository.save(savedUser);
-                
-                if (savedUser.isOnline() != newStatus) {
-                    throw new ApiException("Durum güncellemesi veritabanına kaydedilemedi.", HttpStatus.INTERNAL_SERVER_ERROR);
-                }
-            }
-            
-            System.out.println("UserService: User saved successfully with new online status: " + savedUser.isOnline());
-            
-            // WebSocket üzerinden tüm kullanıcılara bildirim gönder
-            StatusMessage statusMessage = new StatusMessage(
-                user.getId(),
-                user.getUsername(),
-                user.isOnline()
-            );
-            
-            messagingTemplate.convertAndSend("/topic/status", statusMessage);
-            System.out.println("WebSocket message sent for status update: " + user.getUsername() + " is now " + (user.isOnline() ? "online" : "offline"));
-            
-            // Güncellenmiş profil bilgilerini döndür
-            ProfileResponse response = ProfileResponse.builder()
-                    .id(user.getId())
-                    .bio(user.getBio())
-                    .email(user.getEmail())
-                    .isim(user.getIsim())
-                    .userName(user.getUsername())
-                    .profileImageUrl(user.getProfileImageUrl())
-                    .soyad(user.getSoyad())
-                    .isOnline(user.isOnline())
-                    .build();
-            
-            System.out.println("UserService: Returning profile response with online status: " + response.isOnline());
-            return response;
-        } catch (Exception e) {
-            System.err.println("ERROR in updateOnlineStatus: " + e.getMessage());
-            e.printStackTrace();
-            throw e;
+        if (username == null || username.isEmpty()) {
+            throw new AuthenticationException("Geçersiz token - kullanıcı adı alınamadı");
         }
+
+        // Kullanıcıyı bul
+        Optional<User> userOpt = userRepository.findByUsername(username);
+
+        if (userOpt.isEmpty()) {
+            throw new ResourceNotFoundException("Kullanıcı", username);
+        }
+        
+        User user = userOpt.get();
+        
+        // Online durumunu güncelle - Boolean değerini double-check et
+        boolean newStatus = Boolean.valueOf(isOnline);
+        user.setOnline(newStatus);
+        
+        // Güncelleme zamanını ayarla
+        user.setUpdatedAt(LocalDateTime.now());
+        
+        // Kullanıcıyı kaydet
+        User savedUser = userRepository.save(user);
+        
+        // Veritabanına doğru kaydedildiğinden emin ol
+        if (savedUser.isOnline() != newStatus) {
+            // Tekrar kaydetmeyi dene
+            savedUser.setOnline(newStatus);
+            savedUser = userRepository.save(savedUser);
+            
+            if (savedUser.isOnline() != newStatus) {
+                throw new ApiException("Durum güncellemesi veritabanına kaydedilemedi.", HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }
+
+        // WebSocket üzerinden tüm kullanıcılara bildirim gönder
+        StatusMessage statusMessage = new StatusMessage(
+            user.getId(),
+            user.getUsername(),
+            user.isOnline()
+        );
+        
+        messagingTemplate.convertAndSend("/topic/status", statusMessage);
+        
+        // Güncellenmiş profil bilgilerini döndür
+        return ProfileResponse.builder()
+                .id(user.getId())
+                .bio(user.getBio())
+                .email(user.getEmail())
+                .isim(user.getIsim())
+                .userName(user.getUsername())
+                .profileImageUrl(user.getProfileImageUrl())
+                .soyad(user.getSoyad())
+                .isOnline(user.isOnline())
+                .build();
+        
     }
     
     // Online durum güncelleme - token olmadan (test için)
     public ProfileResponse updateOnlineStatusWithoutToken(boolean isOnline) throws Exception {
-        System.out.println("Updating online status without token check to: " + isOnline);
         
-        try {
-            // Test için ilk kullanıcının durumunu güncelle
-            User user = userRepository.findAll().stream().findFirst().orElseThrow(() -> new Exception("Kullanıcı bulunamadı"));
-            System.out.println("Found first user: " + user.getUsername() + ", updating online status");
-            
-            // Online durumunu parametreden gelen değere göre ayarla
-            user.setOnline(isOnline);
-            
-            // Güncelleme zamanını ayarla
-            user.setUpdatedAt(LocalDateTime.now());
-            
-            // Kullanıcıyı kaydet
-            User savedUser = userRepository.save(user);
-            System.out.println("User saved successfully with new online status: " + savedUser.isOnline());
-            
-            // Güncellenmiş profil bilgilerini döndür
-            return ProfileResponse.builder()
-                    .id(user.getId())
-                    .bio(user.getBio())
-                    .email(user.getEmail())
-                    .isim(user.getIsim())
-                    .userName(user.getUsername())
-                    .profileImageUrl(user.getProfileImageUrl())
-                    .soyad(user.getSoyad())
-                    .isOnline(user.isOnline())
-                    .build();
-        } catch (Exception e) {
-            System.err.println("ERROR in updateOnlineStatusWithoutToken: " + e.getMessage());
-            e.printStackTrace();
-            throw e;
-        }
+        // Test için ilk kullanıcının durumunu güncelle
+        User user = userRepository.findAll().stream().findFirst().orElseThrow(() -> new Exception("Kullanıcı bulunamadı"));
+        
+        // Online durumunu parametreden gelen değere göre ayarla
+        user.setOnline(isOnline);
+        
+        // Güncelleme zamanını ayarla
+        user.setUpdatedAt(LocalDateTime.now());
+        
+        // Kullanıcıyı kaydet
+        User savedUser = userRepository.save(user);
+        
+        // Güncellenmiş profil bilgilerini döndür
+        return ProfileResponse.builder()
+                .id(user.getId())
+                .bio(user.getBio())
+                .email(user.getEmail())
+                .isim(user.getIsim())
+                .userName(user.getUsername())
+                .profileImageUrl(user.getProfileImageUrl())
+                .soyad(user.getSoyad())
+                .isOnline(user.isOnline())
+                .build();
     }
 
     public User getCurrentUser(Authentication authentication) {
@@ -478,27 +450,5 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kullanıcı bulunamadı"));
     }
 
-    // Tüm kullanıcıların profil resimlerini varsayılan data URL'sine güncelle
-    public void fixAllProfileImages() {
-        // Tüm kullanıcıları getir
-        List<User> allUsers = userRepository.findAll();
-        
-        // Varsayılan profil resmi (data URL formatında svg)
-        String defaultProfileImage = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjYzVkNWVhIi8+PHRleHQgeD0iNTAiIHk9IjUwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMzYzU2OGEiPj88L3RleHQ+PC9zdmc+";
-        
-        // İşlenmemiş veya Google URL'si olan profil resimlerini düzelt
-        for (User user : allUsers) {
-            String currentUrl = user.getProfileImageUrl();
-            
-            // Eğer resim URL'si boş, null veya Google URL'si içeriyorsa değiştir
-            if (currentUrl == null || currentUrl.isEmpty() || 
-                currentUrl.contains("google.com") || 
-                currentUrl.contains("vecteezy.com")) {
-                
-                user.setProfileImageUrl(defaultProfileImage);
-                userRepository.save(user);
-            }
-        }
-    }
 }
 

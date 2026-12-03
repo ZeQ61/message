@@ -12,6 +12,8 @@ import java.util.Optional;
 
 @Repository
 public interface GroupRepository extends JpaRepository<Group, Long> {
+
+    boolean existsByIdAndMembers_Username(Long groupId, String username);
     
     // Belirli bir kullanıcının üye olduğu tüm grupları getir
     List<Group> findByMembersContaining(User user);
@@ -32,4 +34,4 @@ public interface GroupRepository extends JpaRepository<Group, Long> {
     // Bir kullanıcının belirli bir grubun yöneticisi olup olmadığını kontrol et
     @Query("SELECT CASE WHEN COUNT(g) > 0 THEN true ELSE false END FROM Group g JOIN g.admins a WHERE g.id = :groupId AND a.id = :userId")
     boolean isUserAdminOfGroup(@Param("groupId") Long groupId, @Param("userId") Long userId);
-} 
+}

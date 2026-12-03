@@ -28,7 +28,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFoundException(ResourceNotFoundException ex) {
-        logger.warn("Kaynak bulunamadı: {}", ex.getMessage());
+        logger.warn("Kaynak bulunamadı: {}", ex.getClass().getSimpleName());
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.NOT_FOUND.value(),
                 ex.getMessage(),
@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex) {
-        logger.warn("Erişim reddedildi: {}", ex.getMessage());
+        logger.warn("Erişim reddedildi: {}", ex.getClass().getSimpleName());
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.FORBIDDEN.value(),
                 ex.getMessage(),
@@ -58,7 +58,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex) {
-        logger.warn("Kimlik doğrulama hatası: {}", ex.getMessage());
+        logger.warn("Kimlik doğrulama hatası: {}", ex.getClass().getSimpleName());
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 ex.getMessage(),
@@ -73,7 +73,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorResponse> handleApiException(ApiException ex) {
-        logger.warn("API hatası: {}", ex.getMessage());
+        logger.warn("API hatası: {}", ex.getClass().getSimpleName());
         ErrorResponse error = new ErrorResponse(
                 ex.getStatus().value(),
                 ex.getMessage(),
@@ -91,7 +91,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleBadCredentialsException(BadCredentialsException ex) {
-        logger.warn("Geçersiz kimlik bilgileri: {}", ex.getMessage());
+        logger.warn("Geçersiz kimlik bilgileri: {}", ex.getClass().getSimpleName());
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 "Kullanıcı adı veya şifre hatalı",
@@ -106,7 +106,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        logger.warn("Validasyon hatası: {}", ex.getMessage());
+        logger.warn("Validasyon hatası: {}", ex.getClass().getSimpleName());
 
         Map<String, String> fieldErrors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach(error -> {
@@ -130,7 +130,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex) {
-        logger.warn("Geçersiz argüman: {}", ex.getMessage());
+        logger.warn("Geçersiz argüman: {}", ex.getClass().getSimpleName());
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 ex.getMessage(),
@@ -145,7 +145,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex) {
-        logger.warn("Dosya boyutu limiti aşıldı: {}", ex.getMessage());
+        logger.warn("Dosya boyutu limiti aşıldı: {}", ex.getClass().getSimpleName());
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.PAYLOAD_TOO_LARGE.value(),
                 "Dosya boyutu izin verilen limiti aşıyor",
@@ -176,7 +176,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(NoHandlerFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoHandlerFoundException(NoHandlerFoundException ex) {
-        logger.warn("Endpoint bulunamadı: {} {}", ex.getRequestURL(), ex.getHttpMethod());
+        logger.warn("Endpoint bulunamadı: {}", ex.getHttpMethod());
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.NOT_FOUND.value(),
                 "Bu endpoint bulunamadı",
@@ -191,7 +191,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
-        logger.error("Beklenmeyen hata: {}", ex.getMessage(), ex);
+        logger.error("Beklenmeyen hata: {}", ex.getClass().getSimpleName());
 
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),

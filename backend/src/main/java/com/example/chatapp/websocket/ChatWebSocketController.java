@@ -192,18 +192,18 @@ public class ChatWebSocketController {
                         
                         logger.debug("Mesaj başarıyla gönderildi - Kullanıcı: {}", participant.getUsername());
                     } catch (Exception e) {
-                        logger.error("Mesaj gönderilirken hata - Kullanıcı: {}, Hata: {}", participant.getUsername(), e.getMessage());
-                        logger.debug("Hata detayı:", e);
+                        logger.error("Mesaj gönderilirken hata - Kullanıcı: {}, Hata: {}", participant.getUsername(), e.getClass().getSimpleName());
+
                     }
                 } else {
                     logger.debug("Gönderici kendisine mesaj göndermeyecek: {}", participant.getUsername());
                 }
             }
 
-            logger.info("Mesaj başarıyla gönderildi: {}", chatMessage.getContent());
+            logger.debug("Mesaj işlendi, id: {}", savedMessage.getId());
         } catch (Exception e) {
-            logger.error("Mesaj gönderilirken hata oluştu: {}", e.getMessage());
-            logger.debug("Hata detayı:", e);
+            logger.error("Mesaj gönderilirken hata oluştu: {}", e.getClass().getSimpleName());
+
         }
     }
 
@@ -329,8 +329,7 @@ public class ChatWebSocketController {
             
             System.out.println("Kullanıcı sohbete katıldı: " + user.getUsername() + " -> Chat ID: " + chat.getId());
         } catch (Exception e) {
-            System.err.println("Sohbete katılırken hata oluştu: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Sohbete katılırken hata oluştu: " + e.getClass().getSimpleName());
         }
     }
 }

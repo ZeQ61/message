@@ -125,7 +125,7 @@ class AuthService {
       // Token'ın geçerlilik süresi kaldıysa true döndür
       return exp > currentTime;
     } catch (error) {
-      console.error('Token geçerliliği kontrol edilirken hata:', error);
+      console.error('Token geçerliliği kontrol edilirken hata.');
       return false;
     }
   }
@@ -156,7 +156,7 @@ class AuthService {
       // 5 dakikadan (300 saniye) az kaldıysa yenileme yapılmalı
       return exp - currentTime < 300;
     } catch (error) {
-      console.error('Token yenileme ihtiyacı kontrol edilirken hata:', error);
+      console.error('Token yenileme ihtiyacı kontrol edilirken hata.');
       return true; // Hata durumunda yenileme yap
     }
   }
@@ -188,7 +188,7 @@ class AuthService {
       
       return false;
     } catch (error) {
-      console.error('Token yenilenirken hata:', error);
+      console.error('Token yenilenirken hata.');
       return false;
     }
   }

@@ -1,5 +1,6 @@
 package com.example.chatapp.model;
 
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -13,10 +14,12 @@ public class GroupMessage {
 
     @ManyToOne
     @JoinColumn(name = "sender_id", nullable = false)
+    @JsonIncludeProperties({"id", "username", "profileImageUrl"})
     private User sender;
 
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = false)
+    @JsonIncludeProperties({"id", "name"})
     private Group group;
 
     @Column(nullable = false)
@@ -140,4 +143,4 @@ public class GroupMessage {
             this.type = MessageType.MESSAGE;
         }
     }
-} 
+}

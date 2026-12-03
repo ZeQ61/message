@@ -46,7 +46,7 @@ const Groups = () => {
       const invitations = await groupService.getPendingInvitations();
       setPendingInvitations(invitations);
     } catch (error) {
-      console.error('Gruplar getirilirken hata:', error);
+      console.error('Gruplar getirilirken hata.');
       setError('Gruplar yüklenirken bir hata oluştu');
     } finally {
       setIsLoading(false);
@@ -110,7 +110,7 @@ const Groups = () => {
       // Grupları yeniden getir
       await fetchGroups();
     } catch (error) {
-      console.error('Grup oluşturulurken hata:', error);
+      console.error('Grup oluşturulurken hata.');
       showToast('Grup oluşturulurken bir hata oluştu', 'error');
     } finally {
       setIsLoading(false);
@@ -142,7 +142,7 @@ const Groups = () => {
       // Grupları yeniden getir
       await fetchGroups();
     } catch (error) {
-      console.error('Grup güncellenirken hata:', error);
+      console.error('Grup güncellenirken hata.');
       showToast('Grup güncellenirken bir hata oluştu', 'error');
     } finally {
       setIsLoading(false);
@@ -165,7 +165,7 @@ const Groups = () => {
       // Grupları yeniden getir
       await fetchGroups();
     } catch (error) {
-      console.error('Grup silinirken hata:', error);
+      console.error('Grup silinirken hata.');
       showToast('Grup silinirken bir hata oluştu', 'error');
     } finally {
       setIsLoading(false);
@@ -199,10 +199,9 @@ const Groups = () => {
         }
       });
       
-      console.log("Arkadaş arama sonuçları:", response.data);
       setSearchResults(response.data || []);
     } catch (error) {
-      console.error('Kullanıcı arama hatası:', error.message || error);
+      console.error('Kullanıcı arama hatası.');
       setSearchResults([]);
     } finally {
       setIsSearching(false);
@@ -253,7 +252,7 @@ const Groups = () => {
       setSelectedUser(null);
       setShowInviteForm(false);
     } catch (error) {
-      console.error('Kullanıcı davet edilirken hata:', error);
+      console.error('Kullanıcı davet edilirken hata.');
       showToast('Kullanıcı davet edilirken bir hata oluştu', 'error');
     } finally {
       setIsLoading(false);
@@ -272,7 +271,7 @@ const Groups = () => {
       // Grupları ve davetleri yeniden getir
       await fetchGroups();
     } catch (error) {
-      console.error('Davet kabul edilirken hata:', error);
+      console.error('Davet kabul edilirken hata.');
       showToast('Davet kabul edilirken bir hata oluştu', 'error');
     } finally {
       setIsLoading(false);
@@ -292,7 +291,7 @@ const Groups = () => {
       const invitations = await groupService.getPendingInvitations();
       setPendingInvitations(invitations);
     } catch (error) {
-      console.error('Davet reddedilirken hata:', error);
+      console.error('Davet reddedilirken hata.');
       showToast('Davet reddedilirken bir hata oluştu', 'error');
     } finally {
       setIsLoading(false);

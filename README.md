@@ -272,7 +272,11 @@ This will start a Redis 7 instance on port `6379`.
 
 ### 4. Backend Configuration
 
-Update `backend/src/main/java/com/example/chatapp/config/application.properties`:
+Set `JWT_SECRET` in the backend process environment to a private random signing key of at least 32 bytes. Keep the existing private key across restarts. Installations using the old published fallback must set a new key and sign in again.
+
+Set `ENCRYPTION_SECRET` in the backend process environment. For a new database, generate a private random secret. For an existing database, supply the exact value previously used to encrypt messages, including any whitespace. This also applies if the installation relied on the old default. Before deployment, verify that a previously stored message can be read on a protected database copy. Rotating this secret requires a separate migration of stored messages.
+
+Update `backend/src/main/resources/application.properties`:
 
 ```properties
 # PostgreSQL
@@ -355,6 +359,8 @@ docker-compose up --build
 |:---:|:---|:---|
 | `POST` | `/api/groups` | Create a group |
 | `GET` | `/api/groups` | List user's groups |
+| `GET` | `/api/groups/{groupId}/members` | Group members can list members. Each entry contains `id`, `username`, and `profileImageUrl`. |
+| `GET` | `/api/groups/{groupId}/admins` | Group members can list administrators. Each entry contains only `id`. |
 | `POST` | `/api/groups/{groupId}/invite` | Invite user to group |
 | `POST` | `/api/groups/{groupId}/messages` | Send group message |
 
@@ -369,16 +375,23 @@ docker-compose up --build
 |:---|:---|
 | `/ws` | WebSocket connection endpoint |
 | `/topic/messages/{userId}` | Subscribe to private messages |
-| `/topic/group/{groupId}` | Subscribe to group messages |
+| `/topic/group/{groupId}` | Subscribe to one group. The server checks group membership on subscription and before each delivery. |
+| `/app/group.message.{groupId}` | Send a group message as a member. Clients publish through application destinations. |
 | `/topic/status` | Subscribe to online status updates |
 | `/topic/typing/{userId}` | Subscribe to typing indicators |
 
 ### Admin
 | Method | Endpoint | Description |
 |:---:|:---|:---|
-| `POST` | `/api/admin/login` | Admin login |
-| `GET` | `/api/admin/users` | List all users |
-| `DELETE` | `/api/admin/users/{userId}` | Delete a user |
+| `POST` | `/admin/login` | Sign in with the existing admin username and password |
+| `POST` | `/admin/register` | Create an admin from an authenticated admin session |
+| `GET` | `/admin/users` | List users as an admin |
+| `POST` | `/admin/fix-profile-images` | Repair missing or legacy profile image URLs as an admin. Returns the number of updated profiles in `updated`. |
+| `DELETE` | `/admin/delete/{id}` | Delete a user as an admin |
+
+**Upgrading existing installations.** Back up the database and check for duplicate admin usernames before applying the unique constraint. Resolve ambiguous accounts with their owners. Stop older backend instances before the upgrade because they still read the plaintext column. With the project's Hibernate schema update enabled, startup adds `admin.password_hash`, locks legacy rows and writes the BCrypt hash and clears `password` in one transaction. Passwords longer than 72 UTF-8 bytes use a SHA-256 prehash before BCrypt. Admins sign in again with their existing password. Check that no non-null legacy passwords remain before completing the rollout. Historical backups still require restricted access.
+
+**Fresh installations.** An operator provisions the first admin through trusted database administration by setting a unique username, a BCrypt hash in `password_hash`, and a null `password` (use a password of at most 72 UTF-8 bytes for direct BCrypt provisioning). Further admins can be registered from the admin panel.
 
 ---
 

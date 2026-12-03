@@ -49,7 +49,7 @@ function App() {
         await ensureConnected();
         console.log('WebSocket bağlantısı başarıyla kuruldu ve hazır.');
       } catch (error) {
-        console.error('WebSocket bağlantısı sırasında hata:', error);
+        console.error('WebSocket bağlantısı sırasında hata.');
         // Hata olsa bile sessizce devam et, gerektiğinde tekrar bağlanmayı deneyecek
       }
     };

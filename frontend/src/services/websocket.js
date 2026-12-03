@@ -30,7 +30,7 @@ const getUserFromToken = () => {
       id: payload.id || payload.userId
     };
   } catch (e) {
-    console.error('Token parse hatası:', e);
+    console.error('Token parse hatası.');
     return null;
   }
 };
@@ -46,7 +46,7 @@ export const connectWebSocket = () => {
         if (stompClient.active) stompClient.deactivate();
         stompClient = null;
       } catch (e) {
-        console.warn('Mevcut bağlantı kapatılırken hata:', e);
+        console.warn('Mevcut bağlantı kapatılırken hata.');
       }
     }
 
@@ -62,7 +62,6 @@ export const connectWebSocket = () => {
     try {
       stompClient = new Client({
         webSocketFactory: () => new SockJS(SOCKET_URL),
-        debug: (str) => console.debug('STOMP:', str),
         reconnectDelay: 5000,
         heartbeatIncoming: 25000,
         heartbeatOutgoing: 25000,
@@ -72,7 +71,7 @@ export const connectWebSocket = () => {
       });
 
       // ✅ onConnect — STOMP handshake tamamlandığında tetiklenir
-      stompClient.onConnect = (frame) => {
+      stompClient.onConnect = () => {
         console.log('WebSocket STOMP bağlantısı kuruldu');
         connectAttempts = 0;
 
@@ -81,14 +80,14 @@ export const connectWebSocket = () => {
           subscribeToFriendshipUpdates();
           subscribeToMessages();
           resolve({ connected: true, client: stompClient });
-        } catch (subscribeError) {
-          console.error('Abonelikler sırasında hata:', subscribeError);
-          reject(subscribeError);
+        } catch {
+          console.error('Abonelikler sırasında hata.');
+          reject(new Error('WebSocket abonelikleri kurulamadı.'));
         }
       };
 
-      stompClient.onStompError = (frame) => {
-        const errorMsg = `WebSocket STOMP hatası: ${frame.headers['message']}`;
+      stompClient.onStompError = () => {
+        const errorMsg = 'WebSocket STOMP hatası';
         console.error(errorMsg);
         reject(new Error(errorMsg));
       };
@@ -99,9 +98,9 @@ export const connectWebSocket = () => {
 
       stompClient.activate();
 
-    } catch (error) {
-      console.error('WebSocket bağlantısı kurulurken hata:', error);
-      reject(error);
+    } catch {
+      console.error('WebSocket bağlantısı kurulurken hata.');
+      reject(new Error('WebSocket bağlantısı kurulamadı.'));
     }
   });
 };
@@ -190,7 +189,6 @@ const subscribeToMessages = () => {
     } catch (e) {}
   });
 
-  console.log('Mesaj abonelikleri kuruldu:', userQueue);
 };
 
 export const addStatusUpdateListener = (cb) => typeof cb === 'function' && statusCallbacks.push(cb);
@@ -304,11 +302,10 @@ export const sendChatMessage = async (chatId, content) => {
       headers: {}
     });
 
-    console.log('Mesaj gönderildi:', chatMessage);
     return { success: true, message: chatMessage };
 
   } catch (error) {
-    console.error('Mesaj gönderme hatası:', error);
+    console.error('Mesaj gönderme hatası.');
     return { success: false, error: error.message };
   }
 };
@@ -342,7 +339,7 @@ const sendJoinMessage = (chatId) => {
     console.log('Join mesajı gönderildi, chatId:', chatId);
     return true;
   } catch (error) {
-    console.error('Join mesajı gönderilirken hata:', error);
+    console.error('Join mesajı gönderilirken hata.');
     return false;
   }
 };
@@ -367,7 +364,7 @@ export const subscribeToGroupChannel = (groupId) => {
     console.log('Grup kanalına abone olundu:', destination);
     return subscription;
   } catch (error) {
-    console.error('Grup kanal aboneliği hatası:', error);
+    console.error('Grup kanal aboneliği hatası.');
     return null;
   }
 };

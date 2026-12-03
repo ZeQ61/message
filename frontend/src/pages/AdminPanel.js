@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { FaUserShield, FaSearch, FaUsers, FaChartBar, FaCog, FaSignOutAlt, FaSync } from 'react-icons/fa';
-import { adminService } from '../services/api';
+import { adminErrorMessage, adminService, clearAdminSession, hasAdminSession } from '../services/api';
 import '../styles/admin.scss';
 
 const AdminPanel = () => {
@@ -11,64 +11,33 @@ const AdminPanel = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
-  const [debugInfo, setDebugInfo] = useState('');
+  const { state } = useLocation();
+  const [successMessage, setSuccessMessage] = useState(state?.adminRegistered ? 'Yeni yönetici hesabı oluşturuldu.' : '');
   
   const navigate = useNavigate();
   
   useEffect(() => {
-    // Sadece admin'lerin giriş yapabilmesi için kontrol
-    const isAdmin = localStorage.getItem('isAdmin') === 'true';
-    const adminToken = localStorage.getItem('adminToken');
-    
-    // Debug bilgisi
-    setDebugInfo(`isAdmin: ${isAdmin}, Token: ${adminToken ? adminToken.substring(0, 15) + '...' : 'yok'}`);
-    
-    if (!isAdmin || !adminToken) {
-      navigate('/admin-login');
-      return;
+    if (hasAdminSession()) {
+      fetchUsers();
     }
-    
-    fetchUsers();
-  }, [navigate]);
+  }, []);
   
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      // API çağrısı öncesi debug
-      console.log('AdminToken:', localStorage.getItem('adminToken'));
-      
       const response = await adminService.getAllUsers();
       setUsers(response.data);
       setError('');
     } catch (err) {
-      console.error('Kullanıcılar getirilirken hata oluştu:', err);
-      // Hata detayını göster
-      if (err.response) {
-        console.log('Hata Detayı:', {
-          status: err.response.status,
-          statusText: err.response.statusText,
-          data: err.response.data,
-          headers: err.response.headers
-        });
-      }
-      
-      setError(`Kullanıcı listesi alınamadı: ${err.response?.status} ${err.response?.statusText}`);
-      // Token süresi dolmuş olabilir, admin login'e yönlendir
-      if (err.response?.status === 403) {
-        // localStorage.removeItem('adminToken');
-        // localStorage.removeItem('isAdmin');
-        // navigate('/admin-login');
-      }
+      setError(adminErrorMessage(err, 'Kullanıcı listesi alınamadı.'));
     } finally {
       setLoading(false);
     }
   };
   
   const handleLogout = () => {
-    localStorage.removeItem('adminToken');
-    localStorage.removeItem('isAdmin');
-    navigate('/admin-login');
+    clearAdminSession();
+    navigate('/admin-login', { replace: true });
   };
   
   const handleDeleteUser = async (userId) => {
@@ -84,8 +53,7 @@ const AdminPanel = () => {
       setSuccessMessage('Kullanıcı başarıyla silindi');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
-      console.error('Kullanıcı silinirken hata oluştu:', err);
-      setError('Kullanıcı silinemedi. Lütfen tekrar deneyin.');
+      setError(adminErrorMessage(err, 'Kullanıcı silinemedi. Lütfen tekrar deneyin.'));
     } finally {
       setSelectedUser(null);
       setConfirmDelete(false);
@@ -97,6 +65,10 @@ const AdminPanel = () => {
     setConfirmDelete(false);
   };
   
+  if (!hasAdminSession()) {
+    return <Navigate to="/admin-login" replace state={{ sessionExpired: Boolean(error) }} />;
+  }
+
   // Arama filtreleme
   const filteredUsers = users.filter(user => 
     user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -114,18 +86,6 @@ const AdminPanel = () => {
         </button>
       </header>
       
-      {debugInfo && (
-        <div style={{padding: '10px', background: '#f8f9fa', borderBottom: '1px solid #ddd', fontSize: '12px'}}>
-          <strong>Debug:</strong> {debugInfo}
-          <button 
-            onClick={fetchUsers} 
-            style={{marginLeft: '15px', padding: '2px 8px', background: '#3f72af', color: 'white', border: 'none', borderRadius: '4px'}}
-          >
-            <FaSync style={{marginRight: '5px'}} /> Yeniden Dene
-          </button>
-        </div>
-      )}
-      
       <div className="admin-main">
         <div className="admin-sidebar">
           <div className="admin-info">
@@ -136,6 +96,9 @@ const AdminPanel = () => {
           <ul className="admin-nav">
             <li className="active">
               <button><FaUsers style={{ marginRight: '10px' }} /> Kullanıcı Yönetimi</button>
+            </li>
+            <li>
+              <button onClick={() => navigate('/admin-register')}><FaUserShield style={{ marginRight: '10px' }} /> Yeni Yönetici Oluştur</button>
             </li>
             <li>
               <button><FaChartBar style={{ marginRight: '10px' }} /> İstatistikler</button>
@@ -163,6 +126,7 @@ const AdminPanel = () => {
           {error && (
             <div className="error-message">
               {error}
+              <button onClick={fetchUsers}><FaSync /> Listeyi yenile</button>
             </div>
           )}
           
@@ -268,4 +232,4 @@ const AdminPanel = () => {
   );
 };
 
-export default AdminPanel; 
+export default AdminPanel;

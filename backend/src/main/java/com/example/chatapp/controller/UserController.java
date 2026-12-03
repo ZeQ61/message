@@ -116,17 +116,9 @@ public class UserController {
     public ResponseEntity<ProfileResponse> updateStatus(
             @RequestHeader(value = "Authorization", required = true) String authHeader,
             @RequestBody StatusUpdateRequest statusRequest) throws Exception {
-        // Daha ayrıntılı günlük kaydı
-        System.out.println("=== STATUS UPDATE REQUEST RECEIVED ===");
-        System.out.println("Raw request: " + statusRequest);
-        System.out.println("isOnline value: " + statusRequest.isOnline());
-        System.out.println("isOnline type: " + ((Object)statusRequest.isOnline()).getClass().getName());
-        System.out.println("Auth header: " + (authHeader != null ? authHeader.substring(0, Math.min(15, authHeader.length())) + "..." : "null"));
-        
         try {
             // JWT token'ı doğrula
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-                System.err.println("Invalid auth header format");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
             }
             
@@ -134,14 +126,10 @@ public class UserController {
             
             // Token kontrolü ile birlikte durum güncelle
             boolean isOnlineValue = statusRequest.isOnline();
-            System.out.println("Setting online status to: " + isOnlineValue);
             
             ProfileResponse response = userService.updateOnlineStatus(token, isOnlineValue);
-            System.out.println("Status updated successfully: " + response.isOnline());
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            System.err.println("ERROR updating status: " + e.getMessage());
-            e.printStackTrace();
             
             // Hata türüne göre uygun HTTP durum kodu döndür
             if (e.getMessage().contains("Token") || e.getMessage().contains("yetkilendirme")) {
@@ -175,7 +163,7 @@ public class UserController {
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            logger.error("Token yenilenirken hata: {}", e.getMessage());
+            logger.error("Token yenilenirken hata: {}", e.getClass().getSimpleName());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of("error", "Token yenilenirken hata oluştu: " + e.getMessage()));
         }
@@ -243,15 +231,4 @@ public class UserController {
         }
     }
 
-    // Tüm kullanıcıların profil resimlerini düzelt (admin için)
-    @GetMapping("/fix-profile-images")
-    public ResponseEntity<?> fixProfileImages() {
-        try {
-            userService.fixAllProfileImages();
-            return ResponseEntity.ok(Map.of("message", "Tüm profil resimleri başarıyla güncellendi"));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Profil resimleri güncellenirken hata oluştu: " + e.getMessage()));
-        }
-    }
 }

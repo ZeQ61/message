@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaUser, FaLock, FaUserShield, FaLockOpen } from 'react-icons/fa';
-import { adminService } from '../services/api';
+import { adminErrorMessage, adminService, hasAdminSession } from '../services/api';
 import '../styles/auth.scss';
 
 const AdminRegister = () => {
@@ -27,19 +27,17 @@ const AdminRegister = () => {
 
     try {
       await adminService.register(username, password);
-      // Başarılı kayıt sonrası login sayfasına yönlendir
-      navigate('/admin-login', { state: { message: 'Kayıt başarılı. Lütfen giriş yapın.' } });
+      navigate('/admin-panel', { replace: true, state: { adminRegistered: true } });
     } catch (err) {
-      setError(err.response?.data || 'Kayıt sırasında bir hata oluştu');
-      console.error('Kayıt hatası:', err);
+      setError(adminErrorMessage(err, 'Yönetici kaydı oluşturulamadı.'));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLogin = () => {
-    navigate('/admin-login');
-  };
+  if (!hasAdminSession()) {
+    return <Navigate to="/admin-login" replace state={{ sessionExpired: Boolean(error) }} />;
+  }
 
   return (
     <div className="auth-container">
@@ -146,7 +144,7 @@ const AdminRegister = () => {
             whileTap={{ scale: 0.98 }}
             disabled={loading}
           >
-            {loading ? 'Kaydediliyor...' : 'Kaydol'}
+            {loading ? 'Kaydediliyor...' : 'Yönetici oluştur'}
           </motion.button>
         </form>
         
@@ -156,11 +154,11 @@ const AdminRegister = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8, duration: 0.5 }}
         >
-          Zaten bir hesabınız var mı? <button onClick={handleLogin} className="text-link">Giriş Yap</button>
+          <Link to="/admin-panel" className="text-link">Yönetici paneline dön</Link>
         </motion.div>
       </motion.div>
     </div>
   );
 };
 
-export default AdminRegister; 
+export default AdminRegister;

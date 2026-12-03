@@ -1,5 +1,6 @@
 package com.example.chatapp.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "users")
 public class User {
+    public static final String DEFAULT_PROFILE_IMAGE = "default-avatar.png";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) // id otomatik artacak
@@ -33,6 +35,7 @@ public class User {
 
     @NotBlank
     @Size(min = 6)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password; // Şifre
 
     @NotBlank

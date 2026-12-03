@@ -51,7 +51,7 @@ const Message = () => {
       try {
         messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
       } catch (error) {
-        console.error('Kaydırma hatası:', error);
+        console.error('Kaydırma hatası.');
       }
     }
   };
@@ -169,8 +169,6 @@ const Message = () => {
       // chatService artık hata durumunda boş dizi döndürüyor
       // Kullanıcının kendi kendisiyle yaptığı sohbetleri filtrele
       const filteredChats = chatsData.filter(chat => {
-        // Debug: Sohbet katılımcıları
-        console.log(`Chat ID ${chat.id} katılımcıları:`, chat.participants);
         
         // Eğer participants dizisi boşsa veya hiç katılımcı yoksa
         if (!chat.participants || chat.participants.length === 0) {
@@ -200,7 +198,7 @@ const Message = () => {
       
       return filteredChats;
     } catch (error) {
-      console.error('Sohbetler getirilirken hata:', error);
+      console.error('Sohbetler getirilirken hata.');
       setError('Sohbetler yüklenirken bir hata oluştu. Lütfen sayfayı yenileyin.');
       return [];
     }
@@ -274,7 +272,7 @@ const Message = () => {
               const result = joinChat(chatId);
               console.log(`WebSocket sohbete katılma sonucu: ${result ? 'Başarılı' : 'Başarısız'}, Chat ID: ${chatId}`);
             } catch (wsError) {
-              console.warn('Sohbete katılırken hata:', wsError);
+              console.warn('Sohbete katılırken hata.');
               // Bu hata kritik değil, sadece logla
               
               // Hata olması durumunda yeniden deneme yap
@@ -283,13 +281,13 @@ const Message = () => {
                   joinChat(chatId);
                   console.log(`Sohbete yeniden katılma denendi: ${chatId}`);
                 } catch (e) {
-                  console.error('Sohbete yeniden katılma başarısız:', e);
+                  console.error('Sohbete yeniden katılma başarısız.');
                 }
               }, 2000);
             }
           }, 500); // WebSocket bağlantısı için daha kısa bir bekleme süresi
         } else {
-          console.warn('WebSocket bağlantısı kurulamadı:', wsConnection.reason);
+          console.warn('WebSocket bağlantısı kurulamadı.');
           
           // Bağlantı başarısız olursa yeniden dene
           setTimeout(async () => {
@@ -300,19 +298,19 @@ const Message = () => {
                 joinChat(chatId);
               }
             } catch (e) {
-              console.error('Yeniden bağlanma başarısız:', e);
+              console.error('Yeniden bağlanma başarısız.');
             }
           }, 2000);
         }
       } catch (wsError) {
-        console.warn('WebSocket bağlantısı kurulamadı:', wsError);
+        console.warn('WebSocket bağlantısı kurulamadı.');
         // WebSocket hatası kritik değil, devam et
       }
       
       // Mesajları gösterdikten sonra aşağı kaydır
       scrollToBottom();
     } catch (error) {
-      console.error('Mesajlar getirilirken hata:', error);
+      console.error('Mesajlar getirilirken hata.');
       
       // Özel hata mesajları için kontrol
       if (error.response) {
@@ -322,7 +320,7 @@ const Message = () => {
         // 403 Forbidden hatası - kullanıcı bu sohbetin katılımcısı değil
         if (statusCode === 403) {
           console.error('Yetkilendirme hatası: Kullanıcı bu sohbetin katılımcısı değil');
-          setError('Bu sohbetin katılımcısı değilsiniz. Sohbete katılmak için düzeltme butonunu kullanabilirsiniz.');
+          setError('Bu sohbetin mesajlarını görüntüleme izniniz yok.');
         } 
         // 404 Not Found hatası - sohbet bulunamadı
         else if (statusCode === 404) {
@@ -366,7 +364,7 @@ const Message = () => {
         if (wsConnection.connected) {
           console.log('WebSocket bağlantısı hazır');
         } else {
-          console.warn(`WebSocket bağlantısı kurulamadı: ${wsConnection.reason}`);
+          console.warn('WebSocket bağlantısı kurulamadı.');
           // Bağlantı kurulamadı - yeniden deneyelim
           showToast('Anlık mesajlaşma bağlantısı kurulamadı. Yeniden bağlanmaya çalışılıyor...', 'warning');
           
@@ -389,13 +387,12 @@ const Message = () => {
           }
         }
       } catch (wsError) {
-        console.error('WebSocket bağlantısı kurulamadı:', wsError.message);
+        console.error('WebSocket bağlantısı kurulamadı.');
         showToast('Anlık mesajlaşma bağlantısı kurulamadı. Lütfen sayfayı yenileyip tekrar deneyin.', 'error');
         return;
       }
       
       // WebSocket üzerinden mesaj gönder
-      console.log(`Mesaj gönderiliyor: ${messageText} (Chat ID: ${selectedChat.id})`);
       const result = await websocketService.sendChatMessage(selectedChat.id, messageText);
       
       if (result.success) {
@@ -429,7 +426,7 @@ const Message = () => {
         scrollToBottom();
       } else {
         // Hata durumunda kullanıcıya bildir
-        console.error('Mesaj gönderme başarısız:', result.error);
+        console.error('Mesaj gönderme başarısız.');
         showToast(result.error || 'Mesaj gönderilemedi. Lütfen tekrar deneyin.', 'error');
         
         // Yeniden bağlantı sorunları yaşanıyorsa, bağlantıyı tamamen kapat ve yeniden oluştur
@@ -448,18 +445,18 @@ const Message = () => {
                   showToast('Bağlantı yeniden kurulamadı. Lütfen sayfayı yenileyiniz.', 'error');
                 }
               } catch (e) {
-                console.error('Yeniden bağlantı denemesi başarısız:', e);
+                console.error('Yeniden bağlantı denemesi başarısız.');
                 showToast('Bağlantı yeniden kurulamadı. Lütfen sayfayı yenileyiniz.', 'error');
               }
             }, 1500);
           } catch (resetError) {
-            console.error('Bağlantı sıfırlama hatası:', resetError);
+            console.error('Bağlantı sıfırlama hatası.');
             showToast('Bağlantı yeniden kurulamadı. Lütfen sayfayı yenileyiniz.', 'error');
           }
         }
       }
     } catch (error) {
-      console.error('Mesaj gönderilirken beklenmeyen hata:', error);
+      console.error('Mesaj gönderilirken beklenmeyen hata.');
       showToast('Mesaj gönderilirken bir hata oluştu: ' + (error.message || 'Bilinmeyen hata'), 'error');
     }
   };
@@ -472,7 +469,6 @@ const Message = () => {
       return;
     }
     
-    console.log('Yeni mesaj alındı:', message);
     
     // Mesaj sahipliğini belirle (gönderen kişi mevcut kullanıcı mı?)
     // Öncelik sırası:
@@ -503,7 +499,6 @@ const Message = () => {
       isMine: isCurrentUserSender
     };
     
-    console.log(`Yeni mesaj işlendi: "${formattedMessage.content}" - Kullanıcının kendisi gönderdi: ${isCurrentUserSender}`);
     
     // Eğer mesaj şu an seçili olan sohbete aitse, mesajlar listesine ekle
     if (selectedChat && message.chatId === selectedChat.id) {
@@ -551,12 +546,6 @@ const Message = () => {
   
   // Sohbet seç
   const selectChat = (chat) => {
-    console.log('Sohbet seçildi:', {
-      id: chat.id,
-      type: typeof chat.id,
-      participantsCount: chat.participants ? chat.participants.length : 0,
-      participants: chat.participants
-    });
     
     setSelectedChat(chat);
     setShowChatList(false); // Sohbet seçildiğinde sohbet listesini gizle
@@ -611,13 +600,12 @@ const Message = () => {
       }
       
       // Sohbeti seç ve mesajları yükle
-      console.log('Yeni sohbet seçiliyor:', newChat);
       selectChat(newChat);
       
       // Başarı mesajı göster
       showToast('Sohbet başarıyla başlatıldı', 'success');
     } catch (error) {
-      console.error('Özel sohbet başlatılırken hata:', error);
+      console.error('Özel sohbet başlatılırken hata.');
       setError(`Özel sohbet başlatılırken bir hata oluştu: ${error.message || 'Bilinmeyen hata'}`);
       showToast('Sohbet başlatılamadı', 'error');
       
@@ -629,7 +617,7 @@ const Message = () => {
           console.log('Hata sonrası sohbetler yenilendi');
         }
       } catch (refreshError) {
-        console.error('Sohbetleri yenileme hatası:', refreshError);
+        console.error('Sohbetleri yenileme hatası.');
       }
     }
   };
@@ -670,7 +658,7 @@ const Message = () => {
         throw new Error(response?.message || 'Sohbet silinemedi');
       }
     } catch (error) {
-      console.error('Sohbet silinirken hata:', error);
+      console.error('Sohbet silinirken hata.');
       setError(`Sohbet silinirken bir hata oluştu: ${error.message || 'Bilinmeyen hata'}`);
       showToast('Sohbet silinemedi: ' + (error.message || 'Bilinmeyen hata'), 'error');
     }
@@ -707,15 +695,15 @@ const Message = () => {
                 joinChat(selectedChat.id);
                 console.log(`${selectedChat.id} ID'li sohbete yeniden katılındı`);
               } catch (joinErr) {
-                console.warn('Sohbete yeniden katılma hatası:', joinErr);
+                console.warn('Sohbete yeniden katılma hatası.');
               }
             }
           } else {
-            console.warn('WebSocket yeniden bağlantı başarısız:', reconnection.reason);
+            console.warn('WebSocket yeniden bağlantı başarısız.');
           }
         }
       } catch (error) {
-        console.error('WebSocket bağlantı kontrolü hatası:', error);
+        console.error('WebSocket bağlantı kontrolü hatası.');
       }
     }, 30000); // Her 30 saniyede bir kontrol et
     
@@ -744,7 +732,7 @@ const Message = () => {
         if (wsConnection.connected) {
           console.log('WebSocket bağlantısı başarıyla kuruldu');
         } else {
-          console.warn('WebSocket bağlantısı kurulamadı:', wsConnection.reason);
+          console.warn('WebSocket bağlantısı kurulamadı.');
           // Bağlantı kurulamazsa uyarı göster ama devam et
           showToast('Anlık mesajlaşma bağlantısı kurulamadı. Mesajlarınız gecikmeli olarak görüntülenebilir.', 'warning');
         }
@@ -783,7 +771,7 @@ const Message = () => {
                     joinChat(selectedChat.id);
                     console.log(`${selectedChat.id} ID'li sohbete yeniden katılındı`);
                   } catch (joinErr) {
-                    console.warn('Sohbete yeniden katılma hatası:', joinErr);
+                    console.warn('Sohbete yeniden katılma hatası.');
                   }
                 }
               } else {
@@ -791,11 +779,11 @@ const Message = () => {
               }
             }
           } catch (reconnectErr) {
-            console.error('Yeniden bağlantı hatası:', reconnectErr);
+            console.error('Yeniden bağlantı hatası.');
           }
         }, 3000); // 3 saniye sonra tekrar kontrol et
       } catch (error) {
-        console.error('Sayfa yüklenirken hata:', error);
+        console.error('Sayfa yüklenirken hata.');
         setError('Sayfa yüklenirken bir hata oluştu. Lütfen sayfayı yenileyin.');
       }
     };
@@ -814,7 +802,7 @@ const Message = () => {
         disconnectWebSocket();
         console.log('WebSocket bağlantısı kapatıldı');
       } catch (error) {
-        console.warn('WebSocket bağlantısı kapatılırken hata:', error);
+        console.warn('WebSocket bağlantısı kapatılırken hata.');
       }
     };
   }, [user, navigate]);
@@ -844,13 +832,13 @@ const Message = () => {
               joinChat(selectedChat.id);
               console.log(`${selectedChat.id} ID'li sohbete katılındı`);
             } catch (joinError) {
-              console.error('Sohbete katılırken hata:', joinError);
+              console.error('Sohbete katılırken hata.');
             }
           } else {
-            console.error('WebSocket bağlantısı kurulamadı:', connection.reason);
+            console.error('WebSocket bağlantısı kurulamadı.');
           }
         } catch (error) {
-          console.error('WebSocket bağlantı kontrolü hatası:', error);
+          console.error('WebSocket bağlantı kontrolü hatası.');
         }
       })();
       
@@ -882,53 +870,10 @@ const Message = () => {
     setToast(null);
   };
 
-  // Kullanıcıyı sohbete zorla ekle
-  const handleForceJoinChat = async () => {
-    if (!selectedChat || !selectedChat.id || !user || !user.id) {
-      showToast('Geçersiz sohbet veya kullanıcı', 'error');
-      return;
-    }
-    
-    try {
-      showToast('Sohbete katılım düzeltiliyor...', 'info');
-      
-      // Kullanıcıyı sohbete zorla ekle
-      const response = await chatService.forceAddUserToChat(selectedChat.id, user.id);
-      
-      if (response && response.success) {
-        showToast('Sohbete başarıyla katıldınız', 'success');
-        
-        // Sohbeti yeniden yükle
-        await fetchMessages(selectedChat.id);
-        
-        // WebSocket üzerinden katılma bildirimi gönder
-        setTimeout(() => {
-          try {
-            joinChat(selectedChat.id);
-            console.log(`${selectedChat.id} ID'li sohbete katılma bildirimi yeniden gönderildi`);
-          } catch (wsError) {
-            console.warn('Yeniden katılma sırasında hata:', wsError);
-          }
-        }, 1000);
-        
-      } else {
-        throw new Error('Sohbete katılım düzeltilemedi');
-      }
-    } catch (error) {
-      console.error('Sohbete zorla katılma hatası:', error);
-      showToast('Sohbete katılım düzeltilemedi: ' + (error.message || 'Bilinmeyen hata'), 'error');
-    }
-  };
-
   // Hata mesajı veya boş state gösterimi
   const renderErrorOrEmpty = () => {
     // Eğer hata varsa hata mesajını göster
     if (error) {
-      // Özel hata mesajı kontrolleri
-      const isParticipantError = error.includes('katılımcı değil') || 
-                                 error.toLowerCase().includes('yetki') || 
-                                 error.toLowerCase().includes('izin');
-      
       return (
         <div className="error-state">
           <div className="icon">
@@ -936,15 +881,6 @@ const Message = () => {
           </div>
           <h4>Hata</h4>
           <p>{error}</p>
-          
-          {isParticipantError && (
-            <button 
-              className="fix-chat-button"
-              onClick={handleForceJoinChat}
-            >
-              Sohbete Katılımı Düzelt
-            </button>
-          )}
         </div>
       );
     }
@@ -953,11 +889,10 @@ const Message = () => {
   // Kullanıcı durum güncellemesi işleyicisi
   const handleStatusUpdate = (statusUpdate) => {
     if (!statusUpdate || !statusUpdate.userId) {
-      console.warn('Geçersiz durum güncellemesi alındı:', statusUpdate);
+      console.warn('Geçersiz durum güncellemesi alındı.');
       return;
     }
     
-    console.log('Durum güncellemesi alındı:', statusUpdate);
     
     // Kullanıcının çevrimiçi/çevrimdışı durumunu güncelle
     const isUserOnline = statusUpdate.online === true;

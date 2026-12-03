@@ -14,7 +14,7 @@ const groupService = {
       const response = await api.get('/api/groups');
       return response.data;
     } catch (error) {
-      console.error('Gruplar getirilirken hata:', error);
+      console.error('Gruplar getirilirken hata.');
       return [];
     }
   },
@@ -45,7 +45,7 @@ const groupService = {
       
       return response.data;
     } catch (error) {
-      console.error('Grup oluşturulurken hata:', error);
+      console.error('Grup oluşturulurken hata.');
       throw error;
     }
   },
@@ -56,7 +56,7 @@ const groupService = {
       const response = await api.get(`/api/groups/${groupId}`);
       return response.data;
     } catch (error) {
-      console.error('Grup detayları getirilirken hata:', error);
+      console.error('Grup detayları getirilirken hata.');
       throw error;
     }
   },
@@ -67,7 +67,7 @@ const groupService = {
       const response = await api.get(`/api/groups/${groupId}/members`);
       return response.data;
     } catch (error) {
-      console.error('Grup üyeleri getirilirken hata:', error);
+      console.error('Grup üyeleri getirilirken hata.');
       return [];
     }
   },
@@ -78,7 +78,7 @@ const groupService = {
       const response = await api.get(`/api/groups/${groupId}/admins`);
       return response.data;
     } catch (error) {
-      console.error('Grup yöneticileri getirilirken hata:', error);
+      console.error('Grup yöneticileri getirilirken hata.');
       return [];
     }
   },
@@ -89,7 +89,7 @@ const groupService = {
       const response = await api.post(`/api/groups/${groupId}/members/${userId}`);
       return response.data;
     } catch (error) {
-      console.error('Gruba üye eklenirken hata:', error);
+      console.error('Gruba üye eklenirken hata.');
       throw error;
     }
   },
@@ -100,7 +100,7 @@ const groupService = {
       const response = await api.delete(`/api/groups/${groupId}/members/${userId}`);
       return response.data;
     } catch (error) {
-      console.error('Gruptan üye çıkarılırken hata:', error);
+      console.error('Gruptan üye çıkarılırken hata.');
       throw error;
     }
   },
@@ -111,7 +111,7 @@ const groupService = {
       const response = await api.post(`/api/groups/${groupId}/admins/${userId}`);
       return response.data;
     } catch (error) {
-      console.error('Gruba yönetici eklenirken hata:', error);
+      console.error('Gruba yönetici eklenirken hata.');
       throw error;
     }
   },
@@ -122,7 +122,7 @@ const groupService = {
       const response = await api.delete(`/api/groups/${groupId}/admins/${userId}`);
       return response.data;
     } catch (error) {
-      console.error('Gruptan yönetici çıkarılırken hata:', error);
+      console.error('Gruptan yönetici çıkarılırken hata.');
       throw error;
     }
   },
@@ -152,7 +152,7 @@ const groupService = {
       
       return response.data;
     } catch (error) {
-      console.error('Grup güncellenirken hata:', error);
+      console.error('Grup güncellenirken hata.');
       throw error;
     }
   },
@@ -163,7 +163,7 @@ const groupService = {
       const response = await api.delete(`/api/groups/${groupId}`);
       return response.data;
     } catch (error) {
-      console.error('Grup silinirken hata:', error);
+      console.error('Grup silinirken hata.');
       throw error;
     }
   },
@@ -179,7 +179,6 @@ const groupService = {
         console.error('Token bulunamadı!');
         throw new Error('Oturum bulunamadı. Lütfen tekrar giriş yapın.');
       }
-      console.log('Token:', token ? `${token.substring(0, 15)}...` : 'yok');
       
       // API URL'i ve diğer parametreler
       const url = `/api/groups/${groupId}/invite/${userId}`;
@@ -193,14 +192,12 @@ const groupService = {
         }
       });
       
-      console.log('Davet başarılı:', response.data);
       return response.data;
     } catch (error) {
-      console.error('Kullanıcı davet edilirken hata:', error);
+      console.error('Kullanıcı davet edilirken hata.');
       
-      // Hata detaylarını günlüğe yaz
       if (error.response) {
-        console.error('Hata yanıtı:', error.response.status, error.response.data);
+        console.error('Hata yanıtı:', error.response.status);
         // 401/403 hatası durumunda özel mesaj
         if (error.response.status === 401 || error.response.status === 403) {
           throw new Error('Yetkilendirme hatası. Lütfen tekrar giriş yapın.');
@@ -217,7 +214,7 @@ const groupService = {
       const response = await api.post(`/api/groups/invitations/${invitationId}/accept`);
       return response.data;
     } catch (error) {
-      console.error('Grup daveti kabul edilirken hata:', error);
+      console.error('Grup daveti kabul edilirken hata.');
       throw error;
     }
   },
@@ -228,7 +225,7 @@ const groupService = {
       const response = await api.post(`/api/groups/invitations/${invitationId}/reject`);
       return response.data;
     } catch (error) {
-      console.error('Grup daveti reddedilirken hata:', error);
+      console.error('Grup daveti reddedilirken hata.');
       throw error;
     }
   },
@@ -239,7 +236,7 @@ const groupService = {
       const response = await api.delete(`/api/groups/${groupId}/leave`);
       return response.data;
     } catch (error) {
-      console.error('Gruptan ayrılırken hata:', error);
+      console.error('Gruptan ayrılırken hata.');
       throw error;
     }
   },
@@ -250,7 +247,7 @@ const groupService = {
       const response = await api.get('/api/groups/invitations');
       return response.data;
     } catch (error) {
-      console.error('Bekleyen davetler getirilirken hata:', error);
+      console.error('Bekleyen davetler getirilirken hata.');
       return [];
     }
   },
@@ -261,7 +258,7 @@ const groupService = {
       const response = await api.get(`/api/groups/${groupId}/messages`);
       return response.data;
     } catch (error) {
-      console.error('Grup mesajları getirilirken hata:', error);
+      console.error('Grup mesajları getirilirken hata.');
       return [];
     }
   },
@@ -272,7 +269,7 @@ const groupService = {
       const response = await api.get(`/api/groups/${groupId}/messages/paged?page=${page}&size=${size}`);
       return response.data;
     } catch (error) {
-      console.error('Sayfalı grup mesajları getirilirken hata:', error);
+      console.error('Sayfalı grup mesajları getirilirken hata.');
       return { content: [], totalPages: 0, totalElements: 0 };
     }
   },
@@ -283,7 +280,7 @@ const groupService = {
       const response = await api.get(`/api/groups/${groupId}/messages/after?timestamp=${timestamp.toISOString()}`);
       return response.data;
     } catch (error) {
-      console.error('Belirli tarihten sonraki mesajlar getirilirken hata:', error);
+      console.error('Belirli tarihten sonraki mesajlar getirilirken hata.');
       return [];
     }
   },
@@ -291,12 +288,12 @@ const groupService = {
   // Metin mesajı gönder
   sendGroupMessage: async (groupId, content) => {
     try {
-      const response = await api.post(`/api/groups/${groupId}/messages`, null, {
-        params: { content }
+      const response = await api.post(`/api/groups/${groupId}/messages`, new URLSearchParams({ content }), {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
       });
       return response.data;
     } catch (error) {
-      console.error('Grup mesajı gönderilirken hata:', error);
+      console.error('Grup mesajı gönderilirken hata.');
       throw error;
     }
   },
@@ -315,7 +312,7 @@ const groupService = {
       
       return response.data;
     } catch (error) {
-      console.error('Grup medya mesajı gönderilirken hata:', error);
+      console.error('Grup medya mesajı gönderilirken hata.');
       throw error;
     }
   },
@@ -326,7 +323,7 @@ const groupService = {
       const response = await api.delete(`/api/groups/${groupId}/messages/${messageId}`);
       return response.data;
     } catch (error) {
-      console.error('Grup mesajı silinirken hata:', error);
+      console.error('Grup mesajı silinirken hata.');
       throw error;
     }
   }

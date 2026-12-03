@@ -302,49 +302,4 @@ public class ChatController {
             return ResponseEntity.status(500).body(errorResponse);
         }
     }
-
-    /**
-     * Belirtilen kullanıcıyı zorla sohbete ekle (TEST/FIX AMAÇLI)
-     */
-    @PostMapping("/{chatId}/force-add/{userId}")
-    public ResponseEntity<?> forceAddUserToChat(
-            @PathVariable Long chatId,
-            @PathVariable Long userId,
-            Authentication authentication) {
-        
-        try {
-            // Yetkili kullanıcıyı kontrol et
-            User currentUser = userService.getCurrentUser(authentication);
-            
-            // Eklenecek kullanıcıyı bul
-            User userToAdd = userService.getUserById(userId);
-            if (userToAdd == null) {
-                return ResponseEntity.status(404).body("Kullanıcı bulunamadı: " + userId);
-            }
-            
-            // Sohbeti bul
-            Chat chat = chatService.getChatById(chatId);
-            if (chat == null) {
-                return ResponseEntity.status(404).body("Sohbet bulunamadı: " + chatId);
-            }
-            
-            // Kullanıcıyı sohbete ekle
-            chatService.addUserToChat(chat, userToAdd);
-            
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", "Kullanıcı başarıyla sohbete eklendi");
-            response.put("success", true);
-            response.put("chatId", chatId);
-            response.put("userId", userId);
-            
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Kullanıcı sohbete eklenirken bir hata oluştu");
-            errorResponse.put("message", e.getMessage());
-            errorResponse.put("success", false);
-            
-            return ResponseEntity.status(500).body(errorResponse);
-        }
-    }
 }

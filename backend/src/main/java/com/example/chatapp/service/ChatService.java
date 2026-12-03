@@ -65,7 +65,7 @@ public class ChatService {
                 }
             } catch (Exception e) {
                 // Şifre çözme hatası olursa orijinal içeriği koruyarak devam et
-                System.err.println("Mesaj şifresi çözülemedi: " + e.getMessage());
+                System.err.println("Mesaj şifresi çözülemedi");
                 // Şifre çözülemeyen mesajları tanımlamak için işaretle
                 message.setContent("[Şifrelenmiş içerik görüntülenemiyor]");
             }
@@ -153,26 +153,5 @@ public class ChatService {
         chatRepository.delete(chat);
         
         System.out.println("Sohbet başarıyla silindi: " + chatId);
-    }
-
-    /**
-     * Kullanıcıyı bir sohbete ekler
-     */
-    @Transactional
-    public void addUserToChat(Chat chat, User user) {
-        // Önce katılımcıları zorla yükle
-        Chat chatWithParticipants = getChatWithParticipants(chat.getId());
-        
-        // Kullanıcı zaten sohbette mi kontrol et
-        if (chatWithParticipants.getParticipants().contains(user)) {
-            System.out.println("Kullanıcı zaten bu sohbetin katılımcısı: " + user.getUsername());
-            return;
-        }
-        
-        // Kullanıcıyı sohbete ekle
-        chatWithParticipants.getParticipants().add(user);
-        chatRepository.save(chatWithParticipants);
-        
-        System.out.println("Kullanıcı sohbete eklendi: " + user.getUsername() + " -> Chat ID: " + chat.getId());
     }
 }

@@ -72,8 +72,7 @@ public class TypingIndicatorController {
                     (typingIndicator.isTyping() ? " yazıyor" : " yazmayı bıraktı") + 
                     " - Sohbet: " + chat.getId());
         } catch (Exception e) {
-            System.err.println("Yazıyor bildirimi işlenirken hata: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Yazıyor bildirimi işlenirken hata: " + e.getClass().getSimpleName());
         }
     }
 } 

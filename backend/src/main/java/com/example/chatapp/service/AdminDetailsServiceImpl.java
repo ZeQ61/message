@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import org.springframework.security.core.authority.AuthorityUtils;
 
 @Service("adminDetailsServiceImpl")
 public class AdminDetailsServiceImpl implements UserDetailsService {
@@ -22,6 +22,7 @@ public class AdminDetailsServiceImpl implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Admin admin = adminRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Admin bulunamadı"));
-        return new org.springframework.security.core.userdetails.User(admin.getUsername(), admin.getPassword(), new ArrayList<>());
+        return new org.springframework.security.core.userdetails.User(admin.getUsername(), "",
+                AuthorityUtils.createAuthorityList("ROLE_ADMIN"));
     }
 }

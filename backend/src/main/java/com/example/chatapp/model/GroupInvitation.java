@@ -1,5 +1,6 @@
 package com.example.chatapp.model;
 
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -13,14 +14,17 @@ public class GroupInvitation {
 
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = false)
+    @JsonIncludeProperties({"id", "name"})
     private Group group;
 
     @ManyToOne
     @JoinColumn(name = "invited_user_id", nullable = false)
+    @JsonIncludeProperties({"id"})
     private User invitedUser;
 
     @ManyToOne
     @JoinColumn(name = "inviter_id", nullable = false)
+    @JsonIncludeProperties({"id", "username"})
     private User inviter;
 
     @Enumerated(EnumType.STRING)
@@ -102,4 +106,4 @@ public class GroupInvitation {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
-} 
+}

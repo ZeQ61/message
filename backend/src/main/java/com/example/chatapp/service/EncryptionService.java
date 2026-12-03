@@ -13,18 +13,16 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
-import jakarta.annotation.PostConstruct;
 
 @Service
 public class EncryptionService {
     
-    @Value("${encryption.secret:default-secret-key-must-be-at-least-32-chars}")
-    private String encryptionSecret;
-    
-    private SecretKey secretKey;
-    
-    @PostConstruct
-    public void init() {
+    private final SecretKey secretKey;
+
+    public EncryptionService(@Value("${encryption.secret}") String encryptionSecret) {
+        if (encryptionSecret.isBlank()) {
+            throw new IllegalArgumentException("ENCRYPTION_SECRET boş olamaz");
+        }
         try {
             // 256-bit key için anahtar oluştur
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

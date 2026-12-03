@@ -57,7 +57,7 @@ public class RedisMessageSubscriber {
                 messagingTemplate.convertAndSend("/topic/chat", messageData);
             }
         } catch (JsonProcessingException e) {
-            logger.error("Redis'ten gelen chat mesajı işlenirken hata: {}", e.getMessage(), e);
+            logger.error("Redis'ten gelen chat mesajı işlenirken hata: {}", e.getClass().getSimpleName());
         }
     }
 
@@ -89,7 +89,7 @@ public class RedisMessageSubscriber {
                 logger.warn("Grup mesajında groupId bulunamadı, mesaj atlanıyor");
             }
         } catch (Exception e) {
-            logger.error("Redis'ten gelen grup mesajı işlenirken hata: {}", e.getMessage(), e);
+            logger.error("Redis'ten gelen grup mesajı işlenirken hata: {}", e.getClass().getSimpleName());
         }
     }
 
@@ -114,7 +114,7 @@ public class RedisMessageSubscriber {
             logger.debug("Durum mesajı Redis'ten alındı, tüm kullanıcılara gönderiliyor");
             messagingTemplate.convertAndSend("/topic/status", statusData);
         } catch (JsonProcessingException e) {
-            logger.error("Redis'ten gelen durum mesajı işlenirken hata: {}", e.getMessage(), e);
+            logger.error("Redis'ten gelen durum mesajı işlenirken hata: {}", e.getClass().getSimpleName());
         }
     }
 
@@ -148,7 +148,7 @@ public class RedisMessageSubscriber {
                 messagingTemplate.convertAndSend("/topic/friendship", friendshipData);
             }
         } catch (JsonProcessingException e) {
-            logger.error("Redis'ten gelen arkadaşlık mesajı işlenirken hata: {}", e.getMessage(), e);
+            logger.error("Redis'ten gelen arkadaşlık mesajı işlenirken hata: {}", e.getClass().getSimpleName());
         }
     }
 } 

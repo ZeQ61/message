@@ -8,9 +8,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
-        // Mesaj alındığında yapılacak işlemler
-        System.out.println("Yeni mesaj alındı: " + message.getPayload());
-
         // Mesajı geri gönder (echo)
         session.sendMessage(new TextMessage("Mesajınız alındı: " + message.getPayload()));
     }

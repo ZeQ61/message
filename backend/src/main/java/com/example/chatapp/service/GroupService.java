@@ -17,7 +17,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class GroupService {
@@ -103,19 +102,6 @@ public class GroupService {
         return group;
     }
     
-    // Grup üyelerini getir
-    public List<User> getGroupMembers(Long groupId) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grup bulunamadı"));
-        return group.getMembers().stream().collect(Collectors.toList());
-    }
-    
-    // Grup yöneticilerini getir
-    public List<User> getGroupAdmins(Long groupId) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grup bulunamadı"));
-        return group.getAdmins().stream().collect(Collectors.toList());
-    }
     
     // Gruba üye ekle (yöneticiler tarafından)
     @Transactional
@@ -425,4 +411,4 @@ public class GroupService {
                 .orElseThrow(() -> new RuntimeException("Kullanıcı bulunamadı"));
         return groupInvitationRepository.findByInvitedUserAndStatus(user, GroupInvitation.InvitationStatus.PENDING);
     }
-} 
+}

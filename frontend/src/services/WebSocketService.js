@@ -44,15 +44,14 @@ class WebSocketService {
     this.connectPromise = new Promise((resolve, reject) => {
       const wsUrl = this.getWebSocketUrl();
       // Stomp 5.x ve üzeri için factory fonksiyonu kullanılması gerekiyor
-      this.stompClient = Stomp.over(() => new SockJS(`${wsUrl}?token=${AuthService.getToken()}`));
+      this.stompClient = Stomp.over(() => new SockJS(wsUrl));
 
       // Debug modunu kapat
       this.stompClient.debug = () => {};
 
       // Bağlantı başlıklarını ayarla
       const headers = {
-        'Authorization': `Bearer ${AuthService.getToken()}`,
-        'X-Authorization': `Bearer ${AuthService.getToken()}`
+        'Authorization': `Bearer ${AuthService.getToken()}`
       };
 
       this.stompClient.connect(
@@ -63,12 +62,12 @@ class WebSocketService {
           this.setupSubscriptions();
           resolve(true);
         },
-        (error) => {
-          console.error('WebSocket bağlantı hatası:', error);
+        () => {
+          console.error('WebSocket bağlantı hatası.');
           this.connected = false;
           this.connectPromise = null;
           this.reconnect();
-          reject(error);
+          reject(new Error('WebSocket bağlantısı kurulamadı.'));
         }
       );
     });
@@ -89,8 +88,8 @@ class WebSocketService {
         .then(() => {
           console.log('WebSocket yeniden bağlandı');
         })
-        .catch((error) => {
-          console.error('WebSocket yeniden bağlantı hatası:', error);
+        .catch(() => {
+          console.error('WebSocket yeniden bağlantı hatası.');
         });
     }, 3000);
   }
@@ -146,7 +145,7 @@ class WebSocketService {
           const data = JSON.parse(message.body);
           callback(data);
         } catch (error) {
-          console.error(`Mesaj işleme hatası (${destination}):`, error);
+          console.error(`Mesaj işleme hatası (${destination}).`);
         }
       });
     }

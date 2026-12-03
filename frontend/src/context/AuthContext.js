@@ -30,10 +30,9 @@ export const AuthProvider = ({ children }) => {
 
   // WebSocket durum güncellemelerini dinlemek için
   const statusUpdateHandler = (statusUpdate) => {
-    console.log("WebSocket status update received:", statusUpdate);
     
     if (!statusUpdate || !statusUpdate.userId) {
-      console.warn("Geçersiz durum güncellemesi alındı:", statusUpdate);
+      console.warn("Geçersiz durum güncellemesi alındı.");
       return;
     }
     
@@ -86,7 +85,6 @@ export const AuthProvider = ({ children }) => {
       
       // Güncellenmiş listeyi state'e kaydet
       setFriendsList(updatedFriendsList);
-      console.log("Arkadaş listesi güncellendi:", updatedFriendsList);
     }
     
     // Arama sonuçlarını güncelle
@@ -102,17 +100,15 @@ export const AuthProvider = ({ children }) => {
       });
       
       setSearchResults(updatedSearchResults);
-      console.log("Arama sonuçları güncellendi:", updatedSearchResults);
     }
   };
   
   // WebSocket arkadaşlık güncellemelerini dinlemek için
   const friendshipUpdateHandler = (update) => {
-    console.log("WebSocket friendship update received:", update);
     
     // Güncelleme geçerlilik kontrolü
     if (!update || !update.action) {
-      console.warn("Geçersiz arkadaşlık güncellemesi alındı:", update);
+      console.warn("Geçersiz arkadaşlık güncellemesi alındı.");
       return;
     }
     
@@ -261,7 +257,7 @@ export const AuthProvider = ({ children }) => {
         break;
       
       default:
-        console.warn("Bilinmeyen arkadaşlık güncelleme işlemi:", update.action);
+        console.warn("Bilinmeyen arkadaşlık güncelleme işlemi.");
     }
   };
   
@@ -412,7 +408,6 @@ export const AuthProvider = ({ children }) => {
         throw new Error('Sunucudan yanıt alınamadı');
       }
       
-      console.log("Profil resmi yükleme başarılı:", response.data);
       
       // Sunucudan dönen profil resmi URL'sini kontrol et
       if (!response.data.profileImageUrl) {
@@ -428,7 +423,7 @@ export const AuthProvider = ({ children }) => {
       console.log("Kullanıcı profil resmi başarıyla güncellendi:", response.data.profileImageUrl);
       return response.data.profileImageUrl;
     } catch (err) {
-      console.error("Profil resmi yükleme hatası:", err);
+      console.error("Profil resmi yükleme hatası.");
       setError('Profil resmi yükleme işlemi başarısız oldu: ' + err.message);
       return false;
     } finally {
@@ -455,7 +450,6 @@ export const AuthProvider = ({ children }) => {
       const statusValue = Boolean(isOnline);
       
       const response = await userService.updateOnlineStatus(statusValue);
-      console.log("AuthContext: API yanıtı:", response.data);
       
       // API yanıtına göre kullanıcıyı güncelle - mevcut kullanıcı bilgilerini koru
       if (response.data && user) {
@@ -475,7 +469,7 @@ export const AuthProvider = ({ children }) => {
       setError(null);
       return true;
     } catch (err) {
-      console.error("AuthContext: Durum güncelleme hatası:", err);
+      console.error("AuthContext: Durum güncelleme hatası.");
       // 401 veya 403 hata kodu gelirse, oturum süresi dolmuş olabilir
       if (err.message && (err.message.includes("401") || err.message.includes("403"))) {
         logout(); // Kullanıcıyı çıkış yap ve login sayfasına yönlendir
@@ -498,7 +492,7 @@ export const AuthProvider = ({ children }) => {
         try {
           await userService.updateOnlineStatus(false);
         } catch (e) {
-          console.error("Çıkış yaparken çevrimdışı yapma sırasında hata:", e);
+          console.error("Çıkış yaparken çevrimdışı yapma sırasında hata.");
         }
       }
       
@@ -511,14 +505,14 @@ export const AuthProvider = ({ children }) => {
             disconnectWebSocket();
             console.log("WebSocket bağlantısı başarıyla kapatıldı");
           } catch (innerError) {
-            console.error("WebSocket bağlantısı kapatılırken iç hata:", innerError);
+            console.error("WebSocket bağlantısı kapatılırken iç hata.");
           }
         }, 300); // 300ms gecikme
       } catch (wsError) {
-        console.error("WebSocket bağlantısı kapatılırken hata:", wsError);
+        console.error("WebSocket bağlantısı kapatılırken hata.");
       }
     } catch (err) {
-      console.error("Çıkış yaparken hata:", err);
+      console.error("Çıkış yaparken hata.");
     } finally {
       // Token ve kullanıcı bilgilerini temizle
       localStorage.removeItem('token');
@@ -590,7 +584,7 @@ export const AuthProvider = ({ children }) => {
       return data;
     } catch (err) {
       setFriendError('Arkadaş listesi getirilirken bir hata oluştu.');
-      console.error("Arkadaş listesi hatası:", err);
+      console.error("Arkadaş listesi hatası.");
       
       // Hata durumunda boş liste döndür
       const emptyList = { friends: [], pendingRequests: [], receivedRequests: [] };
@@ -613,7 +607,6 @@ export const AuthProvider = ({ children }) => {
       setFriendError(null);
       
       const response = await userService.searchUsers(query);
-      console.log("Arama sonuçları alındı:", response.data);
       
       // Mevcut arkadaşlık durumlarını kontrol et
       if (friendsList) {
@@ -648,7 +641,7 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (err) {
       setFriendError('Kullanıcı araması yapılırken bir hata oluştu.');
-      console.error("Kullanıcı arama hatası:", err);
+      console.error("Kullanıcı arama hatası.");
       return [];
     } finally {
       setFriendLoading(false);
@@ -669,7 +662,7 @@ export const AuthProvider = ({ children }) => {
       return true;
     } catch (err) {
       setFriendError('Arkadaşlık isteği gönderilirken bir hata oluştu.');
-      console.error("Arkadaşlık isteği hatası:", err);
+      console.error("Arkadaşlık isteği hatası.");
       return false;
     } finally {
       setFriendLoading(false);
@@ -690,7 +683,7 @@ export const AuthProvider = ({ children }) => {
       return true;
     } catch (err) {
       setFriendError('Arkadaşlık isteği kabul edilirken bir hata oluştu.');
-      console.error("Arkadaşlık isteği kabul hatası:", err);
+      console.error("Arkadaşlık isteği kabul hatası.");
       return false;
     } finally {
       setFriendLoading(false);
@@ -711,7 +704,7 @@ export const AuthProvider = ({ children }) => {
       return true;
     } catch (err) {
       setFriendError('Arkadaşlık isteği reddedilirken bir hata oluştu.');
-      console.error("Arkadaşlık isteği ret hatası:", err);
+      console.error("Arkadaşlık isteği ret hatası.");
       return false;
     } finally {
       setFriendLoading(false);
@@ -732,7 +725,7 @@ export const AuthProvider = ({ children }) => {
       return true;
     } catch (err) {
       setFriendError('Arkadaşlık isteği iptal edilirken bir hata oluştu.');
-      console.error("Arkadaşlık isteği iptal hatası:", err);
+      console.error("Arkadaşlık isteği iptal hatası.");
       return false;
     } finally {
       setFriendLoading(false);
@@ -753,7 +746,7 @@ export const AuthProvider = ({ children }) => {
       return true;
     } catch (err) {
       setFriendError('Arkadaş silinirken bir hata oluştu.');
-      console.error("Arkadaş silme hatası:", err);
+      console.error("Arkadaş silme hatası.");
       return false;
     } finally {
       setFriendLoading(false);

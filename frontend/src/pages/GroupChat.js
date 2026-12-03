@@ -79,7 +79,7 @@ const GroupChat = () => {
       // WebSocket üzerinden gruba katıl
       await WebSocketService.joinGroup(groupId);
     } catch (error) {
-      console.error('Grup detayları getirilirken hata:', error);
+      console.error('Grup detayları getirilirken hata.');
       setError('Grup bilgileri yüklenirken bir hata oluştu');
     } finally {
       setIsLoading(false);
@@ -142,7 +142,7 @@ const GroupChat = () => {
       // Metin alanını temizle
       setMessageText('');
     } catch (error) {
-      console.error('Mesaj gönderilirken hata:', error);
+      console.error('Mesaj gönderilirken hata.');
       showToast('Mesaj gönderilemedi', 'error');
     }
   };
@@ -159,7 +159,7 @@ const GroupChat = () => {
       setShowMediaUploader(false);
       showToast('Medya gönderildi', 'success');
     } catch (error) {
-      console.error('Medya gönderilirken hata:', error);
+      console.error('Medya gönderilirken hata.');
       showToast('Medya gönderilemedi', 'error');
     } finally {
       setIsLoading(false);
@@ -187,7 +187,7 @@ const GroupChat = () => {
       setSearchResults([]);
       setShowInviteForm(false);
     } catch (error) {
-      console.error('Kullanıcı davet edilirken hata:', error);
+      console.error('Kullanıcı davet edilirken hata.');
       setInviteError('Kullanıcı davet edilirken bir hata oluştu');
     } finally {
       setIsLoading(false);
@@ -210,7 +210,7 @@ const GroupChat = () => {
       // Gruplar sayfasına yönlendir
       navigate('/groups');
     } catch (error) {
-      console.error('Gruptan ayrılırken hata:', error);
+      console.error('Gruptan ayrılırken hata.');
       showToast('Gruptan ayrılırken bir hata oluştu', 'error');
     } finally {
       setIsLoading(false);
@@ -257,7 +257,6 @@ const GroupChat = () => {
       }
       
       console.log('Kullanıcı araması:', username);
-      console.log('Token:', token ? `${token.substring(0, 15)}...` : 'yok');
       
       // API servisini kullanarak doğru endpoint'e istek gönder
       const response = await api.get('/user/users/search', {
@@ -269,12 +268,11 @@ const GroupChat = () => {
         }
       });
       
-      console.log("Kullanıcı arama sonuçları:", response.data);
       setSearchResults(response.data || []);
     } catch (error) {
-      console.error('Kullanıcı arama hatası:', error.message || error);
+      console.error('Kullanıcı arama hatası.');
       if (error.response) {
-        console.error('Hata yanıtı:', error.response.status, error.response.data);
+        console.error('Hata yanıtı:', error.response.status);
       }
       setInviteError('Kullanıcılar aranırken bir hata oluştu');
       setSearchResults([]);
@@ -322,7 +320,7 @@ const GroupChat = () => {
           dateStr = date.toLocaleDateString();
         }
       } catch (error) {
-        console.error('Mesaj tarihi işlenirken hata:', error);
+        console.error('Mesaj tarihi işlenirken hata.');
         dateStr = "Tarih yok";
       }
       
@@ -364,7 +362,7 @@ const GroupChat = () => {
         });
       }
     } catch (error) {
-      console.error('Tarih formatlanırken hata:', error);
+      console.error('Tarih formatlanırken hata.');
       return 'Tarih yok';
     }
   };
@@ -381,7 +379,7 @@ const GroupChat = () => {
       
       return date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     } catch (error) {
-      console.error('Mesaj zamanı formatlanırken hata:', error);
+      console.error('Mesaj zamanı formatlanırken hata.');
       return "";
     }
   };

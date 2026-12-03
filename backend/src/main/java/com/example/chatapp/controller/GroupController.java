@@ -22,6 +22,9 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/groups")
 public class GroupController {
 
+    private record MemberResponse(Long id, String username, String profileImageUrl) {}
+    private record AdminResponse(Long id) {}
+
     private final GroupService groupService;
     private final UserService userService;
 
@@ -116,10 +119,12 @@ public class GroupController {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Bu gruba erişim izniniz yok"));
             }
             
-            List<User> members = groupService.getGroupMembers(groupId);
+            var members = group.getMembers().stream()
+                    .map(user -> new MemberResponse(user.getId(), user.getUsername(), user.getProfileImageUrl()))
+                    .toList();
             return ResponseEntity.ok(members);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Grup üyeleri alınamadı"));
         }
     }
     
@@ -135,10 +140,12 @@ public class GroupController {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Bu gruba erişim izniniz yok"));
             }
             
-            List<User> admins = groupService.getGroupAdmins(groupId);
+            var admins = group.getAdmins().stream()
+                    .map(user -> new AdminResponse(user.getId()))
+                    .toList();
             return ResponseEntity.ok(admins);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Grup yöneticileri alınamadı"));
         }
     }
     
@@ -268,8 +275,7 @@ public class GroupController {
             groupService.inviteUserToGroup(groupId, userId, currentUser.getId());
             return ResponseEntity.ok(Map.of("message", "Kullanıcı gruba davet edildi"));
         } catch (Exception e) {
-            System.err.println("ERROR inviting user: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("ERROR inviting user: " + e.getClass().getSimpleName());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
         }
     }
@@ -327,4 +333,4 @@ public class GroupController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
         }
     }
-} 
+}

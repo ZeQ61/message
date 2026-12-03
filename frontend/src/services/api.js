@@ -46,13 +46,13 @@ api.interceptors.response.use(
   },
   (error) => {
     if (error.code === 'ECONNABORTED') {
-      console.error('API İsteği zaman aşımına uğradı:', error.config?.url || 'Bilinmeyen URL');
+      console.error('API İsteği zaman aşımına uğradı.');
     } else if (error.response) {
-      console.error('API Hatası:', error.response.status, error.response.data || error.message);
+      console.error('API Hatası:', error.response.status);
     } else if (error.request) {
-      console.error('API İsteği yapıldı ancak yanıt alınamadı:', error.request);
+      console.error('API İsteği yapıldı ancak yanıt alınamadı.');
     } else {
-      console.error('API İsteği sırasında beklenmeyen hata:', error.message);
+      console.error('API İsteği sırasında beklenmeyen hata.');
     }
     return Promise.reject(error);
   }
@@ -62,9 +62,7 @@ api.interceptors.response.use(
 adminApi.interceptors.request.use(
   (config) => {
     const adminToken = localStorage.getItem('adminToken');
-    console.log('Admin API isteği, token:', adminToken ? adminToken.substring(0, 15) + '...' : 'yok');
-    
-    if (adminToken) {
+    if (adminToken && config.url !== '/admin/login') {
       config.headers['Authorization'] = `Bearer ${adminToken}`;
     }
     return config;
@@ -104,23 +102,11 @@ export const userService = {
     // Dosyayı "image" adıyla ekle - controller'ın beklediği isim
     formData.append('image', imageFile, imageFile.name);
     
-    // FormData içeriğini kontrol et
-    console.log("FormData içeriği:");
-    for (let pair of formData.entries()) {
-      // İkinci eleman dosya ise detayları göster
-      if (pair[1] instanceof File) {
-        console.log(pair[0], ':', pair[1].name, pair[1].type, pair[1].size);
-      } else {
-        console.log(pair[0], ':', pair[1]);
-      }
-    }
-    
     const token = localStorage.getItem('token');
     if (!token) {
       return Promise.reject(new Error('Oturum bulunamadı. Lütfen tekrar giriş yapın.'));
     }
     
-    console.log("Token:", token ? token.substring(0, 15) + '...' : 'Yok');
     
     // XMLHttpRequest kullanarak daha güvenilir dosya yükleme
     return new Promise((resolve, reject) => {
@@ -148,14 +134,13 @@ export const userService = {
           if (xhr.status >= 200 && xhr.status < 300) {
             try {
               const response = JSON.parse(xhr.responseText);
-              console.log('Profil resmi yükleme başarılı:', response);
               resolve({ data: response });
             } catch (error) {
-              console.error('Yanıt işleme hatası:', error);
+              console.error('Yanıt işleme hatası.');
               reject(new Error('Sunucu yanıtı işlenirken bir hata oluştu'));
             }
           } else {
-            console.error('Profil resmi yükleme hatası:', xhr.status, xhr.statusText);
+            console.error('Profil resmi yükleme hatası:', xhr.status);
             
             // Yanıt tipine göre hata mesajı oluştur
             let errorMessage = `Yükleme hatası: ${xhr.status} ${xhr.statusText}`;
@@ -167,7 +152,7 @@ export const userService = {
                 }
               }
             } catch (e) {
-              console.error('Hata yanıtı işlenirken hata:', e);
+              console.error('Hata yanıtı işlenirken hata.');
             }
             
             reject(new Error(errorMessage));
@@ -199,7 +184,6 @@ export const userService = {
   updateOnlineStatus: (isOnline) => {
     console.log('Sending online status update request:', isOnline);
     const token = localStorage.getItem('token');
-    console.log('Authorization Token:', token ? 'Bearer ' + token.substring(0, 10) + '...' : 'Yok');
     
     if (!token) {
       console.error('Token bulunamadı!');
@@ -212,7 +196,6 @@ export const userService = {
     
     // Veriyi JSON olarak hazırlama - isOnline değerini sadece boolean tipinde gönder
     const data = { isOnline: Boolean(isOnline) };
-    console.log('Request Payload:', JSON.stringify(data));
     
     // API isteği
     return fetch(url, {
@@ -227,7 +210,7 @@ export const userService = {
       if (!response.ok) {
         // HTTP durumunu incele
         const status = response.status;
-        console.error('Server error:', status, response.statusText);
+        console.error('Server error:', status);
         
         // 401 veya 403 hataları için token sorununu işaret et
         if (status === 401 || status === 403) {
@@ -241,13 +224,12 @@ export const userService = {
       return response.json();
     })
     .then(data => {
-      console.log('Status update successful:', data);
       
       // Yanıtın doğru formatta olduğundan emin ol
       if (data && typeof data.isOnline === 'boolean') {
         return { data }; // axios formatına benzer bir yanıt formatı döndür
       } else {
-        console.warn('API yanıtında isOnline değeri bulunamadı veya boolean değil:', data);
+        console.warn('API yanıtında isOnline değeri bulunamadı veya boolean değil.');
         // Eğer yanıt düzgün formatta değilse, gönderilen durumu kullan
         return { 
           data: { 
@@ -258,7 +240,7 @@ export const userService = {
       }
     })
     .catch(error => {
-      console.error('Error updating status:', error);
+      console.error('Error updating status.');
       throw error;
     });
   },
@@ -334,15 +316,42 @@ export const userService = {
 };
 
 // Admin API servisleri
+export const hasAdminSession = () =>
+  localStorage.getItem('isAdmin') === 'true' && Boolean(localStorage.getItem('adminToken'));
+
+export const clearAdminSession = () => {
+  localStorage.removeItem('adminToken');
+  localStorage.removeItem('isAdmin');
+};
+
+adminApi.interceptors.response.use(
+  response => response,
+  error => {
+    const token = localStorage.getItem('adminToken');
+    if ([401, 403].includes(error.response?.status) && token &&
+        error.config?.headers?.Authorization === `Bearer ${token}`) {
+      clearAdminSession();
+    }
+    return Promise.reject(error);
+  }
+);
+
+export const adminErrorMessage = (error, fallback) => {
+  if (!error.response) return 'Sunucuya bağlanılamadı. Lütfen bağlantınızı kontrol edin.';
+  const data = error.response.data;
+  const message = typeof data === 'string' ? data : data?.message;
+  return typeof message === 'string' && message.trim() ? message : fallback;
+};
+
 export const adminService = {
   // Admin girişi
   login: (username, password) => {
-    return api.post('/admin/login', { username, password });
+    return adminApi.post('/admin/login', { username, password });
   },
   
   // Admin kaydı
   register: (username, password) => {
-    return api.post('/admin/register', { username, password });
+    return adminApi.post('/admin/register', { username, password });
   },
   
   // Tüm kullanıcıları getir - adminApi kullanıyor
@@ -356,4 +365,4 @@ export const adminService = {
   }
 };
 
-export default api; 
+export default api;

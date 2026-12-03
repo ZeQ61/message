@@ -38,7 +38,7 @@ public class WebSocketMessageDispatcher {
             
             logger.debug("Chat mesajı başarıyla gönderildi: kullanıcı={}", username);
         } catch (Exception e) {
-            logger.error("Chat mesajı gönderilirken hata oluştu: kullanıcı={}, hata={}", username, e.getMessage(), e);
+            logger.error("Chat mesajı gönderilirken hata oluştu: kullanıcı={}, hata={}", username, e.getClass().getSimpleName());
         }
     }
 
@@ -57,7 +57,7 @@ public class WebSocketMessageDispatcher {
             
             logger.debug("Grup mesajı başarıyla gönderildi: groupId={}", groupId);
         } catch (Exception e) {
-            logger.error("Grup mesajı gönderilirken hata oluştu: groupId={}, hata={}", groupId, e.getMessage(), e);
+            logger.error("Grup mesajı gönderilirken hata oluştu: groupId={}, hata={}", groupId, e.getClass().getSimpleName());
         }
     }
 
@@ -76,7 +76,7 @@ public class WebSocketMessageDispatcher {
             
             logger.debug("Durum mesajı başarıyla yayınlandı");
         } catch (Exception e) {
-            logger.error("Durum mesajı yayınlanırken hata oluştu: {}", e.getMessage(), e);
+            logger.error("Durum mesajı yayınlanırken hata oluştu: {}", e.getClass().getSimpleName());
         }
     }
 
@@ -100,7 +100,7 @@ public class WebSocketMessageDispatcher {
             
             logger.debug("Arkadaşlık mesajı başarıyla gönderildi: kullanıcı={}", username);
         } catch (Exception e) {
-            logger.error("Arkadaşlık mesajı gönderilirken hata oluştu: kullanıcı={}, hata={}", username, e.getMessage(), e);
+            logger.error("Arkadaşlık mesajı gönderilirken hata oluştu: kullanıcı={}, hata={}", username, e.getClass().getSimpleName());
         }
     }
 
@@ -113,7 +113,7 @@ public class WebSocketMessageDispatcher {
             messagingTemplate.convertAndSend(destination, message);
             logger.debug("Mesaj başarıyla gönderildi: hedef={}", destination);
         } catch (Exception e) {
-            logger.error("Mesaj gönderilirken hata oluştu: hedef={}, hata={}", destination, e.getMessage(), e);
+            logger.error("Mesaj gönderilirken hata oluştu: hedef={}, hata={}", destination, e.getClass().getSimpleName());
         }
     }
     
@@ -133,7 +133,7 @@ public class WebSocketMessageDispatcher {
             logger.debug("Özel mesaj başarıyla gönderildi: kullanıcı={}, hedef={}", username, destination);
         } catch (Exception e) {
             logger.error("Özel mesaj gönderilirken hata oluştu: kullanıcı={}, hedef={}, hata={}", 
-                    username, destination, e.getMessage(), e);
+                    username, destination, e.getClass().getSimpleName());
         }
     }
     
@@ -154,7 +154,7 @@ public class WebSocketMessageDispatcher {
             logger.debug("Yazıyor göstergesi başarıyla gönderildi: kullanıcı={}", username);
         } catch (Exception e) {
             logger.error("Yazıyor göstergesi gönderilirken hata oluştu: kullanıcı={}, hata={}", 
-                    username, e.getMessage(), e);
+                    username, e.getClass().getSimpleName());
         }
     }
 } 

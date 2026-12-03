@@ -2,10 +2,20 @@ package com.example.chatapp.repository;
 
 import com.example.chatapp.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
+
+    @Modifying
+    @Query("""
+            update User u set u.profileImageUrl = :replacement
+            where u.profileImageUrl is null or u.profileImageUrl = ''
+               or u.profileImageUrl like '%google.com%' or u.profileImageUrl like '%vecteezy.com%'
+            """)
+    int repairProfileImages(String replacement);
 
     // Kullanıcı adından kullanıcı bulmak için method
     Optional<User> findByUsername(String username);

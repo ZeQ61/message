@@ -16,8 +16,8 @@ if (AuthService.isAuthenticated()) {
     .then(() => {
       console.log('WebSocket bağlantısı başarıyla kuruldu');
     })
-    .catch(error => {
-      console.error('WebSocket bağlantı hatası:', error);
+    .catch(() => {
+      console.error('WebSocket bağlantı hatası.');
     });
 }
 

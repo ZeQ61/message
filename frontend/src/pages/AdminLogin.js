@@ -1,23 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaUser, FaLock, FaUserShield } from 'react-icons/fa';
-import { adminService } from '../services/api';
+import { adminErrorMessage, adminService } from '../services/api';
 import '../styles/auth.scss';
 
 const AdminLogin = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const { state } = useLocation();
+  const [error, setError] = useState(state?.sessionExpired ? 'Yönetici erişimi reddedildi. Lütfen tekrar giriş yapın.' : '');
   const [loading, setLoading] = useState(false);
-  const [tokenDebug, setTokenDebug] = useState('');
   const navigate = useNavigate();
-  
-  // Sayfa yüklendiğinde localStorage'ı temizle (debug için) sfsd
-  useEffect(() => {
-    localStorage.removeItem('adminToken');
-    localStorage.removeItem('isAdmin');
-  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -26,39 +20,20 @@ const AdminLogin = () => {
 
     try {
       const response = await adminService.login(username, password);
-      console.log('Login response:', response);
-      
-      // JWT token'ı localStorage'a kaydet
+      if (typeof response.data !== 'string' || !response.data.trim()) {
+        setError('Sunucu geçerli bir oturum bilgisi döndürmedi.');
+        return;
+      }
       localStorage.setItem('adminToken', response.data);
       localStorage.setItem('isAdmin', 'true');
-      
-      // Debug için token bilgisini göster
-      setTokenDebug(`Token: ${response.data.substring(0, 20)}...`);
-      
-      // Kısa bir beklemeden sonra yönlendir (token'ın localStorage'a yazılması için)
-      setTimeout(() => {
-        // Admin paneline yönlendir
-        navigate('/admin-panel');
-      }, 500);
+      navigate('/admin-panel', { replace: true });
     } catch (err) {
-      console.error('Giriş hatası:', err);
-      if (err.response) {
-        console.log('Hata Detayı:', {
-          status: err.response.status,
-          statusText: err.response.statusText,
-          data: err.response.data
-        });
-        setError(err.response.data || 'Giriş sırasında bir hata oluştu');
-      } else {
-        setError('Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edin.');
-      }
+      setError([401, 403].includes(err.response?.status)
+        ? 'Yönetici kullanıcı adı veya şifresi hatalı.'
+        : adminErrorMessage(err, 'Giriş sırasında bir hata oluştu.'));
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleRegister = () => {
-    navigate('/admin-register');
   };
 
   return (
@@ -96,12 +71,6 @@ const AdminLogin = () => {
           </motion.div>
         )}
         
-        {tokenDebug && (
-          <div style={{padding: '10px', background: 'rgba(46, 204, 113, 0.1)', borderRadius: '8px', marginBottom: '15px', fontSize: '12px'}}>
-            <strong>Debug:</strong> {tokenDebug}
-          </div>
-        )}
-
         <form onSubmit={handleLogin}>
           <motion.div 
             className="form-group"
@@ -154,18 +123,9 @@ const AdminLogin = () => {
             {loading ? 'Giriş Yapılıyor...' : 'Giriş Yap'}
           </motion.button>
         </form>
-        
-        <motion.div 
-          className="auth-footer"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.7, duration: 0.5 }}
-        >
-          Admin hesabı yok mu? <button onClick={handleRegister} className="text-link">Yeni Admin Kaydı Oluştur</button>
-        </motion.div>
       </motion.div>
     </div>
   );
 };
 
-export default AdminLogin; 
+export default AdminLogin;

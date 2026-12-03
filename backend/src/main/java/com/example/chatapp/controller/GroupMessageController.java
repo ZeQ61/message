@@ -66,7 +66,6 @@ public class GroupMessageController {
             SimpMessageHeaderAccessor headerAccessor) {
         
         logger.info("Grup mesajı alındı, groupId: {}", groupId);
-        logger.debug("Mesaj detayları: {}", payload);
         
         try {
             // Kullanıcı bilgilerini al
@@ -101,7 +100,7 @@ public class GroupMessageController {
                 try {
                     messageType = MessageType.valueOf(payload.get("type").toString());
                 } catch (IllegalArgumentException e) {
-                    logger.warn("Geçersiz mesaj türü: {}, varsayılan MESSAGE kullanılıyor", payload.get("type"));
+                    logger.warn("Geçersiz mesaj türü, varsayılan MESSAGE kullanılıyor");
                 }
             }
             
@@ -120,7 +119,7 @@ public class GroupMessageController {
                 return;
             }
         } catch (Exception e) {
-            logger.error("Grup mesajı işlenirken hata: {}", e.getMessage(), e);
+            logger.error("Grup mesajı işlenirken hata: {}", e.getClass().getSimpleName());
             return;
         }
     }
@@ -177,7 +176,7 @@ public class GroupMessageController {
                 return;
             }
         } catch (Exception e) {
-            logger.error("Grup katılma işlemi sırasında hata: {}", e.getMessage(), e);
+            logger.error("Grup katılma işlemi sırasında hata: {}", e.getClass().getSimpleName());
             return;
         }
     }
@@ -201,7 +200,7 @@ public class GroupMessageController {
             List<GroupMessage> messages = groupMessageService.getGroupMessages(groupId, currentUser.getId());
             return ResponseEntity.ok(messages);
         } catch (Exception e) {
-            logger.error("Grup mesajları getirilirken hata: {}", e.getMessage(), e);
+            logger.error("Grup mesajları getirilirken hata: {}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
