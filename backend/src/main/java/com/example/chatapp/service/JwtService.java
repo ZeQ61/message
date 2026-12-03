@@ -7,6 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import javax.crypto.SecretKey;
 
+import com.example.chatapp.config.RequiredSecrets;
+import jakarta.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -14,15 +17,25 @@ import org.springframework.stereotype.Service;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret}")
+    @Value("${jwt.secret:}")
     private String secretKey;
 
     @Value("${jwt.expiration}")
     private long expirationTime;
-    
+
+    private SecretKey signingKey;
+
+    /** HS256 için en az 256 bit anahtar gerekir. */
+    static final int MIN_SECRET_BYTES = 32;
+
+    @PostConstruct
+    void init() {
+        RequiredSecrets.requireMinBytes(secretKey, MIN_SECRET_BYTES, "jwt.secret", "JWT_SECRET");
+        signingKey = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
+    }
+
     private SecretKey getSigningKey() {
-        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
-        return Keys.hmacShaKeyFor(keyBytes);
+        return signingKey;
     }
 
     public String generateToken(String username) {

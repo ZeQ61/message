@@ -14,17 +14,21 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import jakarta.annotation.PostConstruct;
+import com.example.chatapp.config.RequiredSecrets;
 
 @Service
 public class EncryptionService {
     
-    @Value("${encryption.secret:default-secret-key-must-be-at-least-32-chars}")
+    @Value("${encryption.secret:}")
     private String encryptionSecret;
     
     private SecretKey secretKey;
     
     @PostConstruct
     public void init() {
+        // Değer kırpılmaz ve anahtar türetimi (SHA-256) değiştirilmez:
+        // mevcut şifreli mesajlar aynı ENCRYPTION_SECRET ile okunabilir kalmalı.
+        RequiredSecrets.requireNonBlank(encryptionSecret, "encryption.secret", "ENCRYPTION_SECRET");
         try {
             // 256-bit key için anahtar oluştur
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
